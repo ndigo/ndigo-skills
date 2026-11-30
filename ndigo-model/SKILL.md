@@ -1,6 +1,7 @@
 ---
 name: ndigo-model
 description: Adds a bounded, provider-neutral model loop with streaming and structured output. Use when adding an LLM, changing providers, or wiring tools to a model.
+compatibility: ">=0.0.1 <0.1.0"
 package: "@ndigo/ai"
 ---
 

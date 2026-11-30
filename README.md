@@ -18,19 +18,19 @@ ndigo ai init
 
 ## Skills
 
-| Skill | Description |
-|---|---|
-| `ndigo-agent` | Expose an application's handlers as MCP tools |
-| `ndigo-app` | Scaffold, run, configure, and update a Ndigo application |
-| `ndigo-debug` | Debugging Ndigo apps (logs, traces, health endpoints) |
-| `ndigo-endpoint` | Add HTTP endpoints, handlers, and validation |
-| `ndigo-model` | Add a provider-neutral model loop with streaming and tools |
-| `ndigo-persistence` | Database, migrations, and entity management |
-| `ndigo-reactive` | Reactive signals and state management |
-| `ndigo-ui` | UI components and theming |
-| `ndigo-upgrade` | Upgrade Ndigo versions and migrate |
-| `ndigo-verify` | Verification and conformance checks |
-| `ndigo-views` | View resolvers and templates |
+| Skill | Package | Description |
+|---|---|---|
+| `ndigo-agent` | @ndigo/mcp | Exposes an application's handlers as MCP tools and verifies the agent surface |
+| `ndigo-app` | — | Scaffolds, runs, configures, and updates a Ndigo application |
+| `ndigo-debug` | — | Diagnoses a failing Ndigo application with the CLI's introspection surfaces |
+| `ndigo-endpoint` | @ndigo/dispatcher | Adds and validates HTTP and WebSocket endpoints |
+| `ndigo-model` | @ndigo/ai | Adds a bounded, provider-neutral model loop with streaming and structured output |
+| `ndigo-persistence` | @ndigo/orm | Works with Ndigo entities, ORM schemas, and journaled migrations |
+| `ndigo-reactive` | @ndigo/signals | Adds reactive state with Ndigo signals, computed values, and effects |
+| `ndigo-ui` | @ndigo/ui | Uses the Ndigo UI design system and copy-in registry |
+| `ndigo-upgrade` | — | Upgrades Ndigo packages and adapts an application to framework changes |
+| `ndigo-verify` | — | Runs the project's verification lanes and interprets their output |
+| `ndigo-views` | @ndigo/view | Shapes responses with views, targets, and content negotiation |
 
 ## Working on a skill
 
@@ -38,22 +38,34 @@ Each skill is a `<id>/SKILL.md` file whose frontmatter `name` matches its
 directory. Keep skills at or below 120 lines so an agent can load one without
 spending its context.
 
-A skill may declare the workspace package it belongs to, for example
-`package: "@ndigo/ui"`. The Ndigo monorepo emits such skills into that
-package's `skills/` directory (with the package's export index alongside), so
-an agent can read `node_modules/@ndigo/<pkg>/skills/<id>/SKILL.md` when the
-package is a direct dependency. Skills without the field ship only through the
-Ndigo CLI assets and the published mirror.
+Frontmatter fields:
+
+- `description` — required; the first sentence is what the README table shows.
+- `compatibility` — required; the compatible `@ndigo/*` framework range in
+  npm style, for example `compatibility: ">=0.0.1 <0.1.0"`.
+- `package` — optional; the workspace package the skill ships with, for
+  example `package: "@ndigo/ui"`. The Ndigo monorepo emits such skills into
+  that package's `skills/` directory (with the package's export index
+  alongside), so an agent can read `node_modules/@ndigo/<pkg>/skills/<id>/SKILL.md`
+  when the package is a direct dependency. Skills without the field ship only
+  through the Ndigo CLI assets and the published mirror.
+
+`skills.json` and the README table are generated — never edit them by hand:
 
 ```bash
+node scripts/build-manifest.mjs
 node scripts/check.mjs
 ```
 
-CI runs the same check on every push and pull request.
+`build-manifest.mjs` writes both from the frontmatter (including the command
+references each skill teaches); `check.mjs` re-renders them and fails on
+drift. CI runs the same check on every push and pull request.
 
 ## Compatibility
 
-Skills track the Ndigo framework. Check the skill's frontmatter for the compatible framework version range.
+Skills track the Ndigo framework. Every skill declares the compatible
+framework version range in its frontmatter (`compatibility`), and the
+generated `skills.json` carries it for tools.
 
 ## Syncing into the monorepo
 

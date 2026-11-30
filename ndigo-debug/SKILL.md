@@ -1,6 +1,7 @@
 ---
 name: ndigo-debug
 description: Diagnoses a failing Ndigo application with the CLI's introspection surfaces. Use when a route is missing, startup fails, behavior is unexpected, or logs are needed.
+compatibility: ">=0.0.1 <0.1.0"
 ---
 
 # Debugging a Ndigo application

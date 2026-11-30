@@ -1,6 +1,7 @@
 ---
 name: ndigo-agent
 description: Exposes an application's handlers as MCP tools and verifies the agent surface. Use when adding MCP, changing tool exposure, or wiring an agent.
+compatibility: ">=0.0.1 <0.1.0"
 package: "@ndigo/mcp"
 ---
 

@@ -3,53 +3,68 @@
  * Validates every skill in this repository.
  *
  * A skill is a `<id>/SKILL.md` directory whose frontmatter `name` matches the
- * directory, carries a description, may declare the workspace `package` it
- * ships with, and stays within the 120-line budget that keeps one skill
- * loadable without exhausting an agent's context. The README table must list
- * every skill. Run in CI and before syncing into the Ndigo monorepo.
+ * directory and carries a description, a `compatibility` range, and — for the
+ * package-shipped skills — a valid `package`; it stays within the 120-line
+ * budget that keeps one skill loadable without exhausting an agent's context.
+ * `skills.json` and the README table are generated from the same frontmatter
+ * (`scripts/build-manifest.mjs`), so this check re-renders both and fails on
+ * drift: a stale manifest, a stale table, or a skill missing from either.
+ * The install snippet must use the current CLI and the real repository.
+ *
+ * Runs in CI (`node scripts/check.mjs`) and before syncing into the Ndigo
+ * monorepo.
  */
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import {
+    MANIFEST_FILE,
+    compatibilityPattern,
+    packageNamePattern,
+    readSkills,
+    renderManifest,
+    renderReadmeTable,
+} from './_skills-manifest.mjs';
+
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const MAX_SKILL_LINES = 120;
-const packageNamePattern = /^@ndigo\/[a-z0-9-]+$/u;
-
-const ids = readdirSync(ROOT)
-    .filter((entry) => statSync(join(ROOT, entry)).isDirectory() && existsSync(join(ROOT, entry, 'SKILL.md')))
-    .sort();
 
 const problems = [];
-if (ids.length === 0) problems.push('no skills found');
+const skills = readSkills(ROOT);
+if (skills.length === 0) problems.push('no skills found');
 
-for (const id of ids) {
-    const file = join(ROOT, id, 'SKILL.md');
-    const text = readFileSync(file, 'utf8');
-    const match = /^---\n([\s\S]*?)\n---\n/u.exec(text);
-    if (match === null) {
-        problems.push(`${id}/SKILL.md is missing its frontmatter block`);
-        continue;
+for (const skill of skills) {
+    if (skill.name !== skill.id) problems.push(`${skill.id}/SKILL.md declares name '${skill.name}', expected '${skill.id}'`);
+    if (skill.description === undefined || skill.description === '') {
+        problems.push(`${skill.id}/SKILL.md is missing a description`);
     }
-    const name = /^name:\s*(.+)$/mu.exec(match[1])?.[1]?.trim();
-    if (name !== id) problems.push(`${id}/SKILL.md declares name '${name}', expected '${id}'`);
-    if (!/^description:\s*\S/mu.test(match[1])) problems.push(`${id}/SKILL.md is missing a description`);
-    const packageLine = /^package:\s*(.+)$/mu.exec(match[1])?.[1]?.trim();
-    if (packageLine !== undefined) {
-        const packageName = packageLine.replace(/^["']|["']$/gu, '');
-        if (!packageNamePattern.test(packageName)) {
-            problems.push(`${id}/SKILL.md declares package '${packageName}'; expected @ndigo/<lower-case-name>`);
-        }
+    if (skill.package !== undefined && !packageNamePattern.test(skill.package)) {
+        problems.push(`${skill.id}/SKILL.md declares package '${skill.package}'; expected @ndigo/<lower-case-name>`);
     }
-    const bodyLines = text.split('\n').length;
-    if (bodyLines > MAX_SKILL_LINES) {
-        problems.push(`${id}/SKILL.md is ${bodyLines} lines; keep skills at or below ${MAX_SKILL_LINES}`);
+    if (skill.compatibility === undefined) {
+        problems.push(`${skill.id}/SKILL.md is missing a compatibility range (README claims frontmatter declares one)`);
+    } else if (!compatibilityPattern.test(skill.compatibility)) {
+        problems.push(`${skill.id}/SKILL.md declares compatibility '${skill.compatibility}'; expected an npm-style range over a concrete version`);
+    }
+    if (skill.lineCount > MAX_SKILL_LINES) {
+        problems.push(`${skill.id}/SKILL.md is ${skill.lineCount} lines; keep skills at or below ${MAX_SKILL_LINES}`);
     }
 }
 
 const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
-for (const id of ids) {
+for (const id of skills.map((skill) => skill.id)) {
     if (!readme.includes(`\`${id}\``)) problems.push(`README.md does not list ${id}`);
+}
+
+// Generated artifacts must be current: a hand-edited manifest or table hides
+// real skill changes from every consumer that reads the machine form.
+const renderedManifest = renderManifest(skills);
+if (readFileSync(join(ROOT, MANIFEST_FILE), 'utf8') !== renderedManifest) {
+    problems.push(`${MANIFEST_FILE} is stale; run \`node scripts/build-manifest.mjs\``);
+}
+if (!readme.includes(renderReadmeTable(skills))) {
+    problems.push('README.md skill table is stale; run `node scripts/build-manifest.mjs`');
 }
 
 // Install command must use the current CLI and the real repository.
@@ -64,5 +79,5 @@ if (problems.length > 0) {
     for (const problem of problems) process.stderr.write(`✗ ${problem}\n`);
     process.exitCode = 1;
 } else {
-    console.log(`ok ${ids.length} skills`);
+    console.log(`ok ${skills.length} skills`);
 }

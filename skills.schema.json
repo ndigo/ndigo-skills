@@ -1,0 +1,53 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Ndigo skills manifest",
+    "description": "Generated from the skill frontmatter by scripts/build-manifest.mjs; do not edit by hand.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["$schema", "version", "skills"],
+    "properties": {
+        "$schema": {
+            "const": "./skills.schema.json"
+        },
+        "version": {
+            "const": 1,
+            "description": "Manifest layout version."
+        },
+        "skills": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "description", "compatibility", "commands"],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "pattern": "^ndigo-[a-z0-9-]+$"
+                    },
+                    "description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The frontmatter description."
+                    },
+                    "package": {
+                        "type": "string",
+                        "pattern": "^@ndigo/[a-z0-9-]+$",
+                        "description": "Workspace package the skill ships with, when declared."
+                    },
+                    "compatibility": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Compatible @ndigo/* framework range, from the frontmatter."
+                    },
+                    "commands": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "Command references the skill teaches, as written; descriptive only."
+                    }
+                }
+            }
+        }
+    }
+}

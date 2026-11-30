@@ -1,6 +1,7 @@
 ---
 name: ndigo-persistence
 description: Works with Ndigo entities, ORM schemas, and journaled migrations. Use when adding a table or entity, generating or applying a migration, or checking database status.
+compatibility: ">=0.0.1 <0.1.0"
 package: "@ndigo/orm"
 ---
 
