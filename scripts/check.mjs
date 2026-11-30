@@ -11,6 +11,11 @@
  * drift: a stale manifest, a stale table, or a skill missing from either.
  * The install snippet must use the current CLI and the real repository.
  *
+ * The shape rules are mirrored in the Ndigo monorepo
+ * (`tools/agent-content/_skills.mjs`), which re-validates the vendored
+ * snapshot because the lock pins content, not rules — change the rules in
+ * both files together.
+ *
  * Runs in CI (`node scripts/check.mjs`) and before syncing into the Ndigo
  * monorepo.
  */
