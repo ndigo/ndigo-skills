@@ -11,7 +11,7 @@ description: Upgrades Ndigo packages and adapts an application to framework chan
 | :------------------------- | :-------------------------------------------- |
 | Compare installed versions | `ndigo update [dir] --check`                  |
 | Apply the pinned versions  | `ndigo update [dir]`                          |
-| Refresh agent context      | `ndigo ai:update [dir]`                       |
+| Refresh agent context      | `ndigo ai update [dir]`                       |
 | See what changed           | `CHANGELOG.md`, `docs/migrations/`            |
 | Re-verify                  | `ndigo lint && ndigo typecheck && ndigo test` |
 
@@ -21,7 +21,7 @@ description: Upgrades Ndigo packages and adapts an application to framework chan
 2. Read the changelog and any matching migration guide before applying.
 3. `ndigo update` — applies exact pins, then `pnpm install`.
 4. Fix breaking changes in the application (decorators, config, scripts).
-5. `ndigo ai:update` — regenerates `AGENTS.md` rules and `.agents/skills/`.
+5. `ndigo ai update` — regenerates `AGENTS.md` rules and `.agents/skills/`.
 6. Run the full verification lanes; regenerate registry files if `ndigo ui`
    items changed.
 
@@ -37,11 +37,11 @@ description: Upgrades Ndigo packages and adapts an application to framework chan
 ## Verify
 
 `ndigo update --check` reports no drift; `ndigo test`, `ndigo lint`, and
-`ndigo typecheck` are green; `ndigo ai:check` reports no stale agent content.
+`ndigo typecheck` are green; `ndigo ai check` reports no stale agent content.
 
 ## Example prompt
 
 > Upgrade this app to the latest `@ndigo/*` pins: run `ndigo update --check`,
 > read the changelog and any migration guide, apply with `ndigo update`, fix
-> the breakages, run `ndigo ai:update`, and finish with the full verification
+> the breakages, run `ndigo ai update`, and finish with the full verification
 > lanes.
