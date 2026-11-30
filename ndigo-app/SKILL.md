@@ -1,15 +1,26 @@
 ---
 name: ndigo-app
 description: Scaffolds, runs, configures, and updates a Ndigo application. Use when creating an app, adding scripts, changing configuration, or running the dev loop.
+compatibility: ">=0.0.1 <0.1.0"
 ---
 
 # Ndigo application lifecycle
+
+## Where apps come from
+
+Two audiences, one command surface. Inside the Ndigo repository, `ndigo new`
+scaffolds the next `apps/NN-ndigo-<slug>` example (the reading-order ladder).
+For a standalone application, the extracted scaffolder lives at
+`github.com/ndigo/create-ndigo-app` (0.x, not on npm; `npx create-ndigo-app`
+arrives with the 1.0 publish) — clone it, run it, then use the commands below.
+Either way, `ndigo add` and `ndigo verify` work inside the app.
 
 ## Decision table
 
 | Goal                   | Command                                     |
 | :--------------------- | :------------------------------------------ |
-| New app                | `ndigo new <name> --preset api`             |
+| New app (monorepo)     | `ndigo new <name> --preset api`             |
+| New app (standalone)   | `create-ndigo-app` — clone `ndigo/create-ndigo-app`; not on npm yet |
 | Run locally            | `ndigo dev [dir]`                           |
 | Run supervised         | `ndigo serve [dir] --port 3000 --cluster 2` |
 | Env template check     | `ndigo env [dir] --file .env.example`       |
@@ -43,7 +54,7 @@ operators (`&&`, `|`) are rejected so OS signals reach the real process.
 ## Sequence: new app to first route
 
 1. `ndigo new my-app --preset api`
-2. `cd my-app && pnpm install`
+2. `cd apps/NN-ndigo-my-app && pnpm install` — the scaffold lands in `apps/NN-ndigo-<name>`.
 3. Add a controller under `src/` and register it as an entry or source in the
    application assembly.
 4. `ndigo inspect` — confirm the route and mapping appear.

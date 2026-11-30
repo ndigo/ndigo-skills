@@ -1,0 +1,186 @@
+{
+  "$schema": "./skills.schema.json",
+  "version": 1,
+  "skills": [
+    {
+      "id": "ndigo-agent",
+      "description": "Exposes an application's handlers as MCP tools and verifies the agent surface. Use when adding MCP, changing tool exposure, or wiring an agent.",
+      "package": "@ndigo/mcp",
+      "compatibility": ">=0.0.1 <0.1.0",
+      "commands": [
+        "ndigo capabilities get agent-surface --json",
+        "ndigo add agent-surface",
+        "ndigo add agent-surface --apply --var <name>=<value>",
+        "ndigo capabilities check",
+        "ndigo mcp --readOnly",
+        "ndigo inspect",
+        "ndigo mcp",
+        "ndigo verify --capability agent-surface --json"
+      ]
+    },
+    {
+      "id": "ndigo-app",
+      "description": "Scaffolds, runs, configures, and updates a Ndigo application. Use when creating an app, adding scripts, changing configuration, or running the dev loop.",
+      "compatibility": ">=0.0.1 <0.1.0",
+      "commands": [
+        "ndigo new",
+        "ndigo add",
+        "ndigo verify",
+        "ndigo new <name> --preset api",
+        "ndigo dev [dir]",
+        "ndigo serve [dir] --port 3000 --cluster 2",
+        "ndigo env [dir] --file .env.example",
+        "ndigo config get|set|list",
+        "ndigo update [dir] --check",
+        "ndigo doctor",
+        "ndigo capabilities --json",
+        "ndigo add <capability>",
+        "ndigo verify --capability <id>",
+        "ndigo verify --full",
+        "ndigo capabilities get <id> --json",
+        "ndigo add <id>",
+        "ndigo",
+        "ndigo new my-app --preset api",
+        "ndigo inspect",
+        "ndigo dev",
+        "ndigo test",
+        "ndigo lint",
+        "ndigo typecheck",
+        "ndigo doctor --json",
+        "ndigo commands --json",
+        "ndigo routes --json",
+        "ndigo new orders --preset api"
+      ]
+    },
+    {
+      "id": "ndigo-debug",
+      "description": "Diagnoses a failing Ndigo application with the CLI's introspection surfaces. Use when a route is missing, startup fails, behavior is unexpected, or logs are needed.",
+      "compatibility": ">=0.0.1 <0.1.0",
+      "commands": [
+        "ndigo doctor --json",
+        "ndigo logs --lines 200 [--file <path>]",
+        "ndigo inspect",
+        "ndigo routes --json",
+        "ndigo openapi",
+        "ndigo mcp [dir] --readOnly",
+        "ndigo logs",
+        "ndigo doctor"
+      ]
+    },
+    {
+      "id": "ndigo-endpoint",
+      "description": "Adds and validates HTTP and WebSocket endpoints. Use when creating controllers, binding request data, validating input, or shaping errors.",
+      "package": "@ndigo/dispatcher",
+      "compatibility": ">=0.0.1 <0.1.0",
+      "commands": [
+        "ndigo inspect",
+        "ndigo openapi",
+        "ndigo dev",
+        "ndigo inspect --json"
+      ]
+    },
+    {
+      "id": "ndigo-model",
+      "description": "Adds a bounded, provider-neutral model loop with streaming and structured output. Use when adding an LLM, changing providers, or wiring tools to a model.",
+      "package": "@ndigo/ai",
+      "compatibility": ">=0.0.1 <0.1.0",
+      "commands": [
+        "ndigo capabilities get agent-model --json",
+        "ndigo add agent-model",
+        "ndigo add agent-model --apply",
+        "ndigo capabilities check",
+        "ndigo verify --capability agent-model --json"
+      ]
+    },
+    {
+      "id": "ndigo-persistence",
+      "description": "Works with Ndigo entities, ORM schemas, and journaled migrations. Use when adding a table or entity, generating or applying a migration, or checking database status.",
+      "package": "@ndigo/orm",
+      "compatibility": ">=0.0.1 <0.1.0",
+      "commands": [
+        "ndigo db generate [dir]",
+        "ndigo db status [dir]",
+        "ndigo db migrate [dir]",
+        "ndigo db new [dir] <slug>",
+        "ndigo db push",
+        "ndigo db pull",
+        "ndigo db studio",
+        "ndigo db generate",
+        "ndigo db status",
+        "ndigo db migrate",
+        "ndigo db list"
+      ]
+    },
+    {
+      "id": "ndigo-reactive",
+      "description": "Adds reactive state with Ndigo signals, computed values, and effects. Use when introducing client-side state or wiring state to the DOM.",
+      "package": "@ndigo/signals",
+      "compatibility": ">=0.0.1 <0.1.0",
+      "commands": []
+    },
+    {
+      "id": "ndigo-ui",
+      "description": "Uses the Ndigo UI design system and copy-in registry. Use when adding UI components, tokens, or theming to an application.",
+      "package": "@ndigo/ui",
+      "compatibility": ">=0.0.1 <0.1.0",
+      "commands": [
+        "ndigo ui init [dir]",
+        "ndigo ui list",
+        "ndigo ui view <item>",
+        "ndigo ui add <item...> [--dryRun]",
+        "ndigo ui validate [--registry <source>]",
+        "ndigo ui list --json",
+        "ndigo ui view <item> --json",
+        "ndigo ui init",
+        "ndigo ui add theme lib button input field dialog",
+        "ndigo ui validate"
+      ]
+    },
+    {
+      "id": "ndigo-upgrade",
+      "description": "Upgrades Ndigo packages and adapts an application to framework changes. Use when bumping @ndigo/* versions or migrating after a breaking change.",
+      "compatibility": ">=0.0.1 <0.1.0",
+      "commands": [
+        "ndigo update [dir] --check",
+        "ndigo update [dir]",
+        "ndigo ai update [dir]",
+        "ndigo lint",
+        "ndigo typecheck",
+        "ndigo test",
+        "ndigo update --check",
+        "ndigo update",
+        "ndigo ai update",
+        "ndigo ui",
+        "ndigo ai check"
+      ]
+    },
+    {
+      "id": "ndigo-verify",
+      "description": "Runs the project's verification lanes and interprets their output. Use before finishing a change, when a check fails, or when choosing the narrowest verification.",
+      "compatibility": ">=0.0.1 <0.1.0",
+      "commands": [
+        "ndigo typecheck",
+        "ndigo lint",
+        "ndigo test",
+        "ndigo build",
+        "ndigo doctor",
+        "ndigo inspect",
+        "ndigo routes --json",
+        "ndigo commands --json",
+        "ndigo capabilities check",
+        "ndigo add <capability> --json",
+        "ndigo verify --capability <id>",
+        "ndigo verify --full",
+        "ndigo verify --capability <id> --json",
+        "ndigo add --apply"
+      ]
+    },
+    {
+      "id": "ndigo-views",
+      "description": "Shapes responses with views, targets, and content negotiation. Use when returning ModelAndView, choosing a representation, adding EJS or Web Component rendering, or debugging negotiation.",
+      "package": "@ndigo/view",
+      "compatibility": ">=0.0.1 <0.1.0",
+      "commands": []
+    }
+  ]
+}

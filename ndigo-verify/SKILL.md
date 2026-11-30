@@ -1,6 +1,7 @@
 ---
 name: ndigo-verify
 description: Runs the project's verification lanes and interprets their output. Use before finishing a change, when a check fails, or when choosing the narrowest verification.
+compatibility: ">=0.0.1 <0.1.0"
 ---
 
 # Verification

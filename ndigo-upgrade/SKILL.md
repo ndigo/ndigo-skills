@@ -1,6 +1,7 @@
 ---
 name: ndigo-upgrade
 description: Upgrades Ndigo packages and adapts an application to framework changes. Use when bumping @ndigo/* versions or migrating after a breaking change.
+compatibility: ">=0.0.1 <0.1.0"
 ---
 
 # Upgrading Ndigo

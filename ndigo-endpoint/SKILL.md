@@ -1,6 +1,7 @@
 ---
 name: ndigo-endpoint
 description: Adds and validates HTTP and WebSocket endpoints. Use when creating controllers, binding request data, validating input, or shaping errors.
+compatibility: ">=0.0.1 <0.1.0"
 package: "@ndigo/dispatcher"
 ---
 

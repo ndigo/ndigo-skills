@@ -1,6 +1,7 @@
 ---
 name: ndigo-reactive
 description: Adds reactive state with Ndigo signals, computed values, and effects. Use when introducing client-side state or wiring state to the DOM.
+compatibility: ">=0.0.1 <0.1.0"
 package: "@ndigo/signals"
 ---
 

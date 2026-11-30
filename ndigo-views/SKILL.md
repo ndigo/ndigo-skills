@@ -1,6 +1,7 @@
 ---
 name: ndigo-views
 description: Shapes responses with views, targets, and content negotiation. Use when returning ModelAndView, choosing a representation, adding EJS or Web Component rendering, or debugging negotiation.
+compatibility: ">=0.0.1 <0.1.0"
 package: "@ndigo/view"
 ---
 
