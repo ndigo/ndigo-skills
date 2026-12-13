@@ -5,12 +5,17 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "check": "node scripts/check.mjs"
+    "build": "node scripts/build-manifest.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test"
   },
-  "files": [
-    "ndigo-*",
-    "README.md"
-  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ndigo/ndigo-skills.git"
+  },
   "keywords": [
     "ndigo",
     "skills",

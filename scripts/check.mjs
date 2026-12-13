@@ -2,9 +2,9 @@
 /**
  * Validates every skill in this repository.
  *
- * A skill is a `<id>/SKILL.md` directory whose frontmatter `name` matches the
- * directory and carries a description, a `compatibility` range, and — for the
- * package-shipped skills — a valid `package`; it stays within the 120-line
+ * A skill is a `ndigo-<id>/SKILL.md` directory whose frontmatter `name` matches
+ * the directory and carries a description, a `compatibility` range, and — for
+ * the package-shipped skills — a valid `package`; it stays within the 120-line
  * budget that keeps one skill loadable without exhausting an agent's context.
  * `skills.json` and the README table are generated from the same frontmatter
  * (`scripts/build-manifest.mjs`), so this check re-renders both and fails on
@@ -30,16 +30,27 @@ import {
     readSkills,
     renderManifest,
     renderReadmeTable,
+    skillIdPattern,
 } from './_skills-manifest.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const MAX_SKILL_LINES = 120;
 
 const problems = [];
-const skills = readSkills(ROOT);
-if (skills.length === 0) problems.push('no skills found');
+let skills;
+try {
+    skills = readSkills(ROOT);
+} catch (error) {
+    // A missing frontmatter block or an empty repository is a hard stop; there
+    // is nothing to validate further.
+    process.stderr.write(`✗ ${error.message}\n`);
+    process.exit(1);
+}
 
 for (const skill of skills) {
+    if (!skillIdPattern.test(skill.id)) {
+        problems.push(`${skill.id}/SKILL.md: skill id must match ${skillIdPattern.source}`);
+    }
     if (skill.name !== skill.id) problems.push(`${skill.id}/SKILL.md declares name '${skill.name}', expected '${skill.id}'`);
     if (skill.description === undefined || skill.description === '') {
         problems.push(`${skill.id}/SKILL.md is missing a description`);

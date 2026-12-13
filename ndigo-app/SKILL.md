@@ -42,7 +42,6 @@ source for what it installs, which variables it needs, and what it will write.
 against the live app — a named capability makes every declared check required
 (missing scripts fail rather than skip).
 
-
 ## The script contract
 
 `ndigo` fronts the app's `package.json` scripts, shell-free:
