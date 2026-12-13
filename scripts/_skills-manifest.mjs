@@ -13,6 +13,9 @@ export const MANIFEST_VERSION = 1;
 export const MANIFEST_FILE = 'skills.json';
 export const SCHEMA_FILE = 'skills.schema.json';
 
+/** Skill ids are `ndigo-` prefixed directory names; mirrored in the JSON Schema. */
+export const skillIdPattern = /^ndigo-[a-z0-9-]+$/u;
+
 /** Skill `package` frontmatter values are workspace package names. */
 export const packageNamePattern = /^@ndigo\/[a-z0-9-]+$/u;
 
@@ -55,7 +58,7 @@ export function readSkills(root) {
             id,
             file,
             text,
-            lineCount: text.split('\n').length,
+            lineCount: countLines(text),
             name: optionalField(header, 'name'),
             description: optionalField(header, 'description'),
             package: optionalField(header, 'package'),
@@ -69,10 +72,13 @@ export function readSkills(root) {
  * The command references a skill teaches, as written.
  *
  * Inline code spans and fenced-block lines are scanned; chains split on the
- * usual shell separators, while markdown's escaped table pipe (`\|`) stays
- * inside its segment as an alternation. Placeholders and flags are kept
- * verbatim — the list is descriptive, and the Ndigo command-contract check
- * stays the source of truth for whether a verb exists.
+ * usual shell separators, and markdown's escaped table pipe (`\|`) is treated
+ * as the alternation separator it represents (`get\|set\|list`). A `$` prompt
+ * and the `pnpm exec` invocation form normalize to a bare `ndigo` segment, and
+ * a lone `ndigo` (prose about the CLI) is not a command reference.
+ * Placeholders and flags are kept verbatim — the list is descriptive, and the
+ * Ndigo command-contract check stays the source of truth for whether a verb
+ * exists.
  *
  * @param text - The SKILL.md contents.
  * @returns Command strings in document order, duplicates removed.
@@ -85,11 +91,17 @@ export function extractCommands(text) {
             fenced = !fenced;
             continue;
         }
-        const spans = fenced ? [line] : [...line.matchAll(/`([^`\n]+)`/gu)].map((match) => match[1]);
+        const spans = [];
+        if (fenced) {
+            const raw = line.trim();
+            if (raw !== '' && !raw.startsWith('#')) spans.push(raw);
+        }
+        for (const match of line.matchAll(/`([^`\n]+)`/gu)) spans.push(match[1]);
         for (const span of spans) {
-            for (const segment of span.split(/&&|\|\||;|(?<!\\)\|/u)) {
-                const command = normalize(segment.replace(/\\\|/gu, '|'));
-                if (command !== null && !commands.includes(command)) commands.push(command);
+            for (const segment of span.replace(/\\\|/gu, '|').split(/&&|\|\||;|\|/u)) {
+                const command = normalize(segment);
+                // A lone `ndigo` is prose about the CLI, not a command reference.
+                if (command !== null && command !== 'ndigo' && !commands.includes(command)) commands.push(command);
             }
         }
     }
@@ -128,7 +140,7 @@ export function renderManifest(skills) {
  */
 export function renderReadmeTable(skills) {
     const rows = skills.map(
-        (skill) => `| \`${skill.id}\` | ${skill.package ?? '—'} | ${firstSentence(skill.description)} |`
+        (skill) => `| \`${skill.id}\` | ${skill.package ?? '—'} | ${tableCell(firstSentence(skill.description))} |`
     );
     return ['| Skill | Package | Description |', '|---|---|---|', ...rows, ''].join('\n');
 }
@@ -147,7 +159,7 @@ function optionalField(header, key) {
 
 /** The frontmatter block of a skill file, failing when the file has none. */
 function frontmatter(text, file) {
-    const match = /^---\n([\s\S]*?)\n---\n/u.exec(text);
+    const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/u.exec(text);
     if (match === null) throw new Error(`${file} is missing its frontmatter block`);
     return match[1];
 }
@@ -159,7 +171,10 @@ function frontmatter(text, file) {
  * @returns The command string, or null when the segment is not an `ndigo` command.
  */
 function normalize(segment) {
-    const trimmed = segment.trim();
+    const trimmed = segment
+        .trim()
+        .replace(/^\$\s+/u, '')
+        .replace(/^pnpm exec\s+(?=ndigo(?:\s|$))/u, '');
     if (!/^ndigo(?:\s|$)/u.test(trimmed)) return null;
     return trimmed
         .split(/\s+/u)
@@ -176,6 +191,17 @@ function isShellMark(token) {
 /** The first sentence of a frontmatter description, without its trailing period. */
 function firstSentence(description) {
     return /^(.+?\.)(?:\s|$)/u.exec(description)?.[1]?.replace(/\.$/u, '') ?? description;
+}
+
+/** Physical line count: a trailing newline does not start another line. */
+function countLines(text) {
+    const lines = text.split('\n');
+    return text.endsWith('\n') ? lines.length - 1 : lines.length;
+}
+
+/** One Markdown table cell: pipes escaped, line breaks flattened. */
+function tableCell(value) {
+    return String(value).replace(/\|/gu, '\\|').replace(/\r?\n/gu, ' ');
 }
 
 /** Skill directory names under `root` that hold a SKILL.md, sorted. */
