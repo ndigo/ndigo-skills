@@ -40,6 +40,7 @@ spending its context.
 
 Frontmatter fields:
 
+- `name` — required; matches the skill directory (`ndigo-<id>`).
 - `description` — required; the first sentence is what the README table shows.
 - `compatibility` — required; the compatible `@ndigo/*` framework range in
   npm style, for example `compatibility: ">=0.0.1 <0.1.0"`.
