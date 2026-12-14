@@ -62,6 +62,30 @@ the view or the negotiated representation, not in the handler.
 6. Templates are cached per view name: a template edit takes effect on
    restart.
 
+## Resolver chains
+
+An application registers **one** `viewResolvers()` entry: an array of
+resolvers in preference order, first match wins.
+
+```ts
+@entry()
+viewResolvers(): ViewResolver[] {
+    const ejs = new EJSViewResolver({ loader: new FileSystemResourceLoader(), prefix, suffix: '.ejs' });
+    ejs.viewNames = [/^incident-live$/]; // a property, not a constructor option
+    return [ejs, negotiatedResolver];
+}
+```
+
+- **A second single `viewResolver` entry replaces the first.** Two
+  configurations that each register one (an app page resolver and a
+  capability's negotiated representation) are last-write-wins; the loser's
+  routes 404. Compose them in one array.
+- **The EJS resolver claims every name** and fails only at render, so it must
+  be allow-listed (`viewNames`) or it shadows every resolver after it.
+- **View names are one flat namespace** across technologies. Give an EJS
+  template and an A2UI view distinct names, or the earlier resolver serves
+  the wrong representation.
+
 ## Traps
 
 - **Plain values are JSON.** Returning a string does not produce HTML; use a
