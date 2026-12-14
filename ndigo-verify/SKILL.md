@@ -42,6 +42,9 @@ the other machine-readable commands emit one JSON document on stdout.
 
 - **A failing lane is the reproduction.** Do not rerun it to confirm; use the
   output it already produced.
+- **More than one TS project?** `tsc -b` accepts several project files, so
+  `typecheck` can cover the server and the browser tree in one command
+  (`tsc -b tsconfig.build.json web/tsconfig.json`) without a shell operator.
 - **Script fronts propagate exit codes.** A green `ndigo test` means the app's
   script exited 0, not that the CLI inspected the results.
 - **A plan conflict is not a warning.** `ndigo add --apply` writes nothing and

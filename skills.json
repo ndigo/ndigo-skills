@@ -149,6 +149,7 @@
         "ndigo update",
         "ndigo ai update",
         "ndigo ui",
+        "ndigo ai update --force",
         "ndigo ai check"
       ]
     },

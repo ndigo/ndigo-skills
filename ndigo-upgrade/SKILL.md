@@ -19,6 +19,9 @@ compatibility: ">=0.0.1 <0.1.0"
 ## Sequence
 
 1. `ndigo update --check` — reads the version manifest and lists the drift.
+   Only a monorepo checkout has `ndigo-versions.json`; in a standalone app the
+   command prints `version manifest not found` and **still exits 0** (see
+   Traps).
 2. Read the changelog and any matching migration guide before applying.
 3. `ndigo update` — applies exact pins, then `pnpm install`.
 4. Fix breaking changes in the application (decorators, config, scripts).
@@ -26,19 +29,39 @@ compatibility: ">=0.0.1 <0.1.0"
 6. Run the full verification lanes; regenerate registry files if `ndigo ui`
    items changed.
 
+## Standalone apps (consumer mirror)
+
+`@ndigo/*` is pre-1.0 and not on npm, so a separate app installs packed
+tarballs through `pnpm.overrides`. Upgrade by refreshing the mirror (the
+framework's `pnpm mirror:pack --out <dir>`), re-merging its `overrides.yaml`
+into `pnpm-workspace.yaml`, and running `pnpm install`; then read the framework
+`CHANGELOG.md` and `docs/migrations/` for the version range you crossed.
+
 ## Traps
 
+- **`update --check` exiting 0 is not "no drift".** Without
+  `ndigo-versions.json` it reports the missing manifest and stops; check the
+  output text, never just the exit code.
+- **Renames are hard, with no aliases.** A framework rename (for example
+  `NodeSessionInterceptor` → `NodeSessionRouteHandlerInterceptor`, or
+  `sessionTtlMs` → `sessionTTLMs`) only surfaces through `ndigo typecheck` and
+  the tests; run them before believing an upgrade landed.
+- **`pnpm add @ndigo/<pkg>` bypasses the mirror.** It resolves against the
+  public registry and 404s; declare the dependency in `package.json`, then
+  `pnpm install`.
 - **Pins are exact.** The version manifest is the source of truth; do not mix
   versions across `@ndigo/*` packages.
 - **The agent context is versioned.** After a framework update, the old
-  `AGENTS.md` block describes the old surface; regenerate it.
+  `AGENTS.md` block describes the old surface; regenerate it with
+  `ndigo ai update --force` and confirm with `ndigo ai check`.
 - **Generated content is replaced.** Registry files, `.agents/skills/`, and
   `ui.lock.json` are outputs; edit the source or the registry, then regenerate.
 
 ## Verify
 
-`ndigo update --check` reports no drift; `ndigo test`, `ndigo lint`, and
-`ndigo typecheck` are green; `ndigo ai check` reports no stale agent content.
+`ndigo typecheck`, `ndigo lint`, and `ndigo test` are green on the new
+packages; `ndigo ai check` reports no stale agent content; for a mirrored app,
+the refreshed `pnpm-workspace.yaml` installs cleanly.
 
 ## Example prompt
 

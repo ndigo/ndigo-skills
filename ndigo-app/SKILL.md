@@ -48,7 +48,9 @@ against the live app — a named capability makes every declared check required
 `serve`→`start`, `dev`→`dev` (fallback `start`), `build`→`build`, `test`→`test`,
 `lint`→`lint`, `format`→`format`, `typecheck`→`typecheck`, `inspect`→`inspect`,
 `openapi`→`openapi`, `db:*`→`db:*`. Keep each script a single command; shell
-operators (`&&`, `|`) are rejected so OS signals reach the real process.
+operators (`&&`, `|`) are rejected so OS signals reach the real process. One
+script per target: a server-plus-browser app keeps `build` for the server and a
+separate `web:build` for the client, because `build` cannot chain both.
 
 ## Sequence: new app to first route
 

@@ -34,6 +34,34 @@ the view or the negotiated representation, not in the handler.
    on `Accept` inside the handler.
 4. Verify the representation with an `Accept` request and its content type.
 
+## Server-rendered pages with EJS
+
+1. Declare `@ndigo/view-ejs`, then install (a direct `pnpm add @ndigo/...`
+   resolves against the public registry and 404s).
+2. Register the resolver as a context entry:
+
+   ```ts
+   @entry()
+   viewResolver() {
+       return new EJSViewResolver({
+           loader: new FileSystemResourceLoader(),
+           prefix: fileURLToPath(new URL('../views/', import.meta.url)),
+           suffix: '.ejs',
+       });
+   }
+   ```
+
+3. Return `new ModelAndView('incident-live', { incident, timeline })`; the
+   model's keys are the template locals, and the request adds `locale`, `t`,
+   `formatDate`, `formatNumber`, and the other locale helpers.
+4. `<%= value %>` HTML-escapes; reserve `<%- %>` for markup the server built.
+5. Serve page assets through `StaticController` (`/static/*`) and reference
+   them with same-origin URLs: the platform's default CSP already admits
+   `script-src 'self'` and `style-src 'self'`, so there is no inline block to
+   hash-pin.
+6. Templates are cached per view name: a template edit takes effect on
+   restart.
+
 ## Traps
 
 - **Plain values are JSON.** Returning a string does not produce HTML; use a
