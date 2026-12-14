@@ -120,7 +120,6 @@
     {
       "id": "ndigo-ui",
       "description": "Uses the Ndigo UI design system and copy-in registry. Use when adding UI components, tokens, or theming to an application.",
-      "package": "@ndigo/ui",
       "compatibility": ">=0.0.1 <0.1.0",
       "commands": [
         "ndigo ui init [dir]",

@@ -2,7 +2,6 @@
 name: ndigo-ui
 description: Uses the Ndigo UI design system and copy-in registry. Use when adding UI components, tokens, or theming to an application.
 compatibility: ">=0.0.1 <0.1.0"
-package: "@ndigo/ui"
 ---
 
 # Ndigo UI: registry, components, tokens
