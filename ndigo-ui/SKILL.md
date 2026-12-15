@@ -43,7 +43,9 @@ compatibility: ">=0.0.1 <0.1.0"
   `styles/` at the application root regardless of aliases.
 - **A fetch failure means a bad source, not a bad item.** `ui add` exits 2 when
   a registry file 404s; pass `--registry <file|dir|URL>` to use another source.
-  A framework checkout ships `packages/ndigo-ui/registry.json` with its files.
+  `@ndigo/ui` ships the `registry.json` index but not the item sources it
+  references, so point `--registry` at a source checkout (the ndigo-ui
+  project's root `registry.json`) or at the hosted registry.
 - **The `@/` alias is the consumer-side half of the contract.** Installed
   source imports `@/lib/base-element`; map `@/*` in **both** `tsconfig.json`
   (`paths`) and the bundler (esbuild `alias`, Vite `resolve.alias`).

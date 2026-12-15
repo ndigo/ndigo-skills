@@ -20,8 +20,7 @@ compatibility: ">=0.0.1 <0.1.0"
 
 1. `ndigo update --check` — reads the version manifest and lists the drift.
    Only a monorepo checkout has `ndigo-versions.json`; in a standalone app the
-   command prints `version manifest not found` and **still exits 0** (see
-   Traps).
+   command prints `version manifest not found` and exits 2 (see Traps).
 2. Read the changelog and any matching migration guide before applying.
 3. `ndigo update` — applies exact pins, then `pnpm install`.
 4. Fix breaking changes in the application (decorators, config, scripts).
@@ -39,9 +38,10 @@ into `pnpm-workspace.yaml`, and running `pnpm install`; then read the framework
 
 ## Traps
 
-- **`update --check` exiting 0 is not "no drift".** Without
-  `ndigo-versions.json` it reports the missing manifest and stops; check the
-  output text, never just the exit code.
+- **A missing manifest is not "no drift".** Without `ndigo-versions.json`,
+  `update --check` reports the missing manifest and exits 2; a standalone app
+  upgrades through the mirror instead (see above), never by reading that as
+  "up to date".
 - **Renames are hard, with no aliases.** A framework rename (for example
   `NodeSessionInterceptor` → `NodeSessionRouteHandlerInterceptor`, or
   `sessionTtlMs` → `sessionTTLMs`) only surfaces through `ndigo typecheck` and
