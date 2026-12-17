@@ -8,18 +8,23 @@ compatibility: ">=0.0.1 <0.1.0"
 
 ## Decision table
 
-| Goal               | Command                                               |
-| :----------------- | :---------------------------------------------------- |
-| Initialize aliases | `ndigo ui init [dir]`                                 |
-| Find items         | `ndigo ui list`, `ndigo ui view <item>`               |
-| Install items      | `ndigo ui add <item...> [--dryRun]`                   |
-| Validate a source  | `ndigo ui validate [--registry <source>]`             |
-| Machine-readable   | `ndigo ui list --json`, `ndigo ui view <item> --json` |
+| Goal                 | Command                                               |
+| :------------------- | :---------------------------------------------------- |
+| Initialize aliases   | `ndigo ui init [dir]`                                 |
+| Find items           | `ndigo ui list`, `ndigo ui view <item>`               |
+| Read markup contract | `ndigo ui view <item>` (installed copy, works offline) |
+| Install items        | `ndigo ui add <item...> [--dryRun]`                   |
+| Validate a source    | `ndigo ui validate [--registry <source>]`             |
+| Machine-readable     | `ndigo ui list --json`, `ndigo ui view <item> --json` |
 
 ## The contract
 
 - The registry is shadcn-compatible. `ndigo.ui.json` records the source and the
   install aliases; `ui.lock.json` records a SHA-256 per installed file.
+- `ui add` installs each item's README markup contract beside its first file
+  and records `readme` and `docs` on the lock entry. `ndigo ui view <item>`
+  reads that installed copy offline — attributes, events, methods, and
+  keyboard/ARIA notes — with no network access or registry checkout.
 - Installed source is copied into the application and belongs to it; there is
   no runtime component package.
 - `theme` and `lib` are foundation items. Items declare their
@@ -43,6 +48,9 @@ compatibility: ">=0.0.1 <0.1.0"
   installed file if needed; the lock file tracks it.
 - **`ui add` writes files and installs npm dependencies.** Use `--dryRun` to
   plan, `--skipInstall` when dependencies are managed separately.
+- **`ui view` prefers the installed copy.** Pass `--registry` to inspect a
+  registry item instead; an older install without a README asks you to re-run
+  `ui add` to capture its markup contract.
 
 ## Verify
 
