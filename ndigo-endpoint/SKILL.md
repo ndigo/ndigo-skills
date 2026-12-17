@@ -35,28 +35,28 @@ package: "@ndigo/dispatcher"
 
 ## OpenAPI document
 
-`ndigo openapi` runs the app's `openapi` script; serving the document is
-opt-in:
+`ndigo openapi` runs the app's `openapi` script. Generate the document from
+the dispatcher's mapping metadata instead of serving it:
 
-1. Declare `@ndigo/openapi` and `swagger-ui-dist`, then install.
-2. Register `OpenAPIDocsAutoConfiguration` in the application configurations
-   (`GET /v3/api-docs`, `GET /swagger-ui/`). It accepts `title`, `version`,
-   `description`, `servers`, and an `accessGuard`.
-3. Write an `openapi` script that boots on port 0, fetches the spec, prints
-   it, and closes:
+1. Declare `@ndigo/openapi`, then install.
+2. Write an `openapi` script that boots the context, collects the method
+   mappings, and prints the spec:
 
    ```ts
-   const app = await createRelayApplication({ port: 0, startJobs: false });
-   try {
-       const response = await fetch(`http://127.0.0.1:${app.port}/v3/api-docs`);
-       if (!response.ok) throw new Error(`/v3/api-docs answered ${response.status}`);
-       process.stdout.write(`${JSON.stringify(await response.json(), null, 2)}\n`);
-   } finally {
-       await app.close();
-   }
+   const dispatcher = context.getValue<AbstractDispatcher>(DISPATCHER);
+   const tables = dispatcher.handlerMappings.filter(
+       (mapping) => 'getHandlerMethods' in mapping,
+   ) as RouteMappingTable[];
+   const document = new OpenAPISpecGenerator().generate(tables, { title, version });
    ```
 
-The spec comes from the same mapping metadata that serves requests;
+3. **Do not register `OpenAPIDocsAutoConfiguration` just to get
+   `/v3/api-docs` + `/swagger-ui/`.** It contributes a second `handlerMappings`
+   collection entry that shadows the platform mapping at dispatch: the auth
+   guard and the other platform interceptors stop running, and anonymous
+   mutations succeed. Until that composition is fixed, serve the generated
+   JSON from your own route if you need a docs page.
+
 `@apiDocs` enriches an operation and `hidden: true` drops it. Without the
 script, `ndigo verify --capability agent-surface` checks tool ↔ mapping only;
 with it, tool ↔ mapping ↔ OpenAPI.
