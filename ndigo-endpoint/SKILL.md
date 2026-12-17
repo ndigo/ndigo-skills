@@ -33,6 +33,34 @@ package: "@ndigo/dispatcher"
 5. Verify: `ndigo inspect` (route, mapping, parameters), `ndigo openapi`, then a
    request against `ndigo dev`.
 
+## OpenAPI document
+
+`ndigo openapi` runs the app's `openapi` script; serving the document is
+opt-in:
+
+1. Declare `@ndigo/openapi` and `swagger-ui-dist`, then install.
+2. Register `OpenAPIDocsAutoConfiguration` in the application configurations
+   (`GET /v3/api-docs`, `GET /swagger-ui/`). It accepts `title`, `version`,
+   `description`, `servers`, and an `accessGuard`.
+3. Write an `openapi` script that boots on port 0, fetches the spec, prints
+   it, and closes:
+
+   ```ts
+   const app = await createRelayApplication({ port: 0, startJobs: false });
+   try {
+       const response = await fetch(`http://127.0.0.1:${app.port}/v3/api-docs`);
+       if (!response.ok) throw new Error(`/v3/api-docs answered ${response.status}`);
+       process.stdout.write(`${JSON.stringify(await response.json(), null, 2)}\n`);
+   } finally {
+       await app.close();
+   }
+   ```
+
+The spec comes from the same mapping metadata that serves requests;
+`@apiDocs` enriches an operation and `hidden: true` drops it. Without the
+script, `ndigo verify --capability agent-surface` checks tool ↔ mapping only;
+with it, tool ↔ mapping ↔ OpenAPI.
+
 ## Traps
 
 - **Decorators are camelCase and TC39 stage-3.** Do not enable

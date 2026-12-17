@@ -12,7 +12,7 @@ package: "@ndigo/signals"
 | Need           | API                                              |
 | :------------- | :----------------------------------------------- |
 | State cell     | `signal(initial)` from `@ndigo/signals`          |
-| Derived value  | `computed(() => …)`                              |
+| Derived value  | `computed(() => …)` → `ReadonlySignal<T>`                              |
 | Side effect    | `effect(() => …)`, batched with `batch(() => …)` |
 | Decorator form | `@signal`, `@computed`, `@effect`, `@reactive`   |
 | Teardown       | `dispose()` on the owner                         |
