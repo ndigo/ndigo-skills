@@ -52,7 +52,10 @@ compatibility: ">=0.0.1 <0.1.0"
 
 ## Items are elements *and* classes
 
-Read `ndigo ui view <item>` before using it. Some items define custom elements
+Read `ndigo ui view <item>` before using it: `ui add` installs the item's
+`README.md`, and `view` prints that markup contract (attributes, events,
+methods, keyboard notes). Items installed before that behavior need one
+re-run of `ui add` to capture it. Some items define custom elements
 (`nd-card`, `nd-dialog`, behavior items built on `lib`); others are pure CSS
 applied to native markup (`nd-button` → `class="nd-button"` on `<button>`,
 likewise `nd-input`, `nd-field`, `nd-alert`, `nd-badge`). Never assume an

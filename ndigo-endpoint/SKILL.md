@@ -35,27 +35,23 @@ package: "@ndigo/dispatcher"
 
 ## OpenAPI document
 
-`ndigo openapi` runs the app's `openapi` script. Generate the document from
-the dispatcher's mapping metadata instead of serving it:
+`ndigo openapi` runs the app's `openapi` script. Two independent pieces:
 
-1. Declare `@ndigo/openapi`, then install.
-2. Write an `openapi` script that boots the context, collects the method
-   mappings, and prints the spec:
+- **Serve the docs** (human-facing): register `OpenAPIDocsAutoConfiguration`
+  from `@ndigo/platform-node` in the application configurations (plus
+  `swagger-ui-dist`) to add `GET /v3/api-docs` and `/swagger-ui/`. Pass
+  `title`, `version`, `description`, `servers`, and an `accessGuard` when the
+  docs should not be public.
+- **Print the spec** (agent/CLI): an `openapi` script that boots the context
+  and generates from the dispatcher's mapping metadata:
 
-   ```ts
-   const dispatcher = context.getValue<AbstractDispatcher>(DISPATCHER);
-   const tables = dispatcher.handlerMappings.filter(
-       (mapping) => 'getHandlerMethods' in mapping,
-   ) as RouteMappingTable[];
-   const document = new OpenAPISpecGenerator().generate(tables, { title, version });
-   ```
-
-3. **Do not register `OpenAPIDocsAutoConfiguration` just to get
-   `/v3/api-docs` + `/swagger-ui/`.** It contributes a second `handlerMappings`
-   collection entry that shadows the platform mapping at dispatch: the auth
-   guard and the other platform interceptors stop running, and anonymous
-   mutations succeed. Until that composition is fixed, serve the generated
-   JSON from your own route if you need a docs page.
+  ```ts
+  const dispatcher = context.getValue<AbstractDispatcher>(DISPATCHER);
+  const tables = dispatcher.handlerMappings.filter(
+      (mapping) => 'getHandlerMethods' in mapping,
+  ) as RouteMappingTable[];
+  const document = new OpenAPISpecGenerator().generate(tables, { title, version });
+  ```
 
 `@apiDocs` enriches an operation and `hidden: true` drops it. Without the
 script, `ndigo verify --capability agent-surface` checks tool ↔ mapping only;
