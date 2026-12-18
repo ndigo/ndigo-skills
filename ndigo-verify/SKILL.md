@@ -45,6 +45,8 @@ the other machine-readable commands emit one JSON document on stdout.
 - **More than one TS project?** `tsc -b` accepts several project files, so
   `typecheck` can cover the server and the browser tree in one command
   (`tsc -b tsconfig.build.json web/tsconfig.json`) without a shell operator.
+- **`MockHTTP` takes the path alone.** `mockHTTP.get('/incidents?tag=x')` is a
+  404; pass query values with `.query({ tag: 'x' })`.
 - **Script fronts propagate exit codes.** A green `ndigo test` means the app's
   script exited 0, not that the CLI inspected the results.
 - **A plan conflict is not a warning.** `ndigo add --apply` writes nothing and

@@ -66,6 +66,15 @@ with it, tool ↔ mapping ↔ OpenAPI.
 - **Binding sources are explicit.** Use `pathValue`, `queryValue`, `bodyValue`,
   `dataBinderValue`, `headerValue`, `cookieValue`, `requestPart`, `fileValue`.
   A missing source yields 400 problem+json.
+- **A repeated query parameter is an array.** `queryValue('tag')` can hand the
+  handler a `string[]` for `?tag=a&tag=b`; type it `string | string[]` and pick.
+- **Bound schemas must be JSON-Schema-representable.** No `.transform()` in
+  `validatedBody`/`validatedQuery`: the OpenAPI lane fails with a bare
+  `Transforms cannot be represented in JSON Schema`. Normalize in the handler.
+- **`.refine()` does not project to OpenAPI.** Use `.max()`, `.min()`, and
+  `.regex()` for bounds the document should show; a refinement still validates
+  but silently disappears from the spec.
+- **`ndigo inspect` lists parameters under `mappings[]`**, not `routes[]`.
 
 ## Verify
 

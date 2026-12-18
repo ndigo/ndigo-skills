@@ -41,6 +41,11 @@ package: "@ndigo/orm"
 ## Traps
 
 - **Never hand-edit the snapshot** to "fix" drift; regenerate it.
+- **An added `NOT NULL` column needs a default or two steps.** The generator
+  refuses `NOT NULL` without a `DEFAULT` and writes no snapshot; add the column
+  nullable, backfill, then rebuild it (or give it a default).
+- **A new column breaks every entity literal.** Tests that build an `Incident`
+  by hand stop typechecking; keep one fixture factory in the test tree.
 - **Destructive changes block generation** until reviewed. Read the DROP
   statements before passing an accept flag.
 - **A missing adapter is not a database.** `ndigo db list` shows the registered
