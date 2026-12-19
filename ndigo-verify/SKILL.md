@@ -47,6 +47,11 @@ the other machine-readable commands emit one JSON document on stdout.
   (`tsc -b tsconfig.build.json web/tsconfig.json`) without a shell operator.
 - **`MockHTTP` takes the path alone.** `mockHTTP.get('/incidents?tag=x')` is a
   404; pass query values with `.query({ tag: 'x' })`.
+- **Node tests never run a browser entry.** Typechecking and bundling do not
+  execute `web/*.ts`; only a jsdom harness does. An observer-only page shipped
+  a load-time crash with 82 Node tests green.
+- **`bootNodeApp` skips `beforeStart`.** Every spec repeats `migrateOnBoot` +
+  interceptor install; keep one app-side helper instead of copy-paste.
 - **Script fronts propagate exit codes.** A green `ndigo test` means the app's
   script exited 0, not that the CLI inspected the results.
 - **A plan conflict is not a warning.** `ndigo add --apply` writes nothing and

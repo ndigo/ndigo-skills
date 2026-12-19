@@ -53,9 +53,12 @@ package: "@ndigo/dispatcher"
   const document = new OpenAPISpecGenerator().generate(tables, { title, version });
   ```
 
-`@apiDocs` enriches an operation and `hidden: true` drops it. Without the
-script, `ndigo verify --capability agent-surface` checks tool ↔ mapping only;
-with it, tool ↔ mapping ↔ OpenAPI.
+`@apiDocs` enriches an operation and `hidden: true` drops it. Every operation
+defaults to a `200` response: `ResponseEntity.created` and `noContent` are not
+projected, so declare real statuses with `@apiDocs({ responses })` (declaring
+`responses` replaces the implicit `200`). Without the script,
+`ndigo verify --capability agent-surface` checks tool ↔ mapping only; with it,
+tool ↔ mapping ↔ OpenAPI.
 
 ## Traps
 

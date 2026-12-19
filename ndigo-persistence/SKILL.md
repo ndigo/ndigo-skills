@@ -46,6 +46,11 @@ package: "@ndigo/orm"
   nullable, backfill, then rebuild it (or give it a default).
 - **A new column breaks every entity literal.** Tests that build an `Incident`
   by hand stop typechecking; keep one fixture factory in the test tree.
+- **`findPage` predicates are JSON-only.** `PageRequest.where` supports
+  `jsonArrayContains` on JSON columns; filter a scalar column (an FK, a
+  status) with a derived query instead (`findByIncidentIdOrderByIdAsc` on a
+  `DrizzleDerivedQueryRepository`), which pushes both filter and order into
+  SQL.
 - **Destructive changes block generation** until reviewed. Read the DROP
   statements before passing an accept flag.
 - **A missing adapter is not a database.** `ndigo db list` shows the registered
