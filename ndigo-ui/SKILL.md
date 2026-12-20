@@ -100,12 +100,12 @@ tree, a bundle, and a static route:
   installed file if needed; the lock file tracks it.
 - **`ui add` writes files and installs npm dependencies.** Use `--dryRun` to
   plan, `--skipInstall` when dependencies are managed separately.
-- **Check an element's update contract before making it dynamic.** Behaviour
-  elements may snapshot markup on connect; `<nd-select>` observes item changes
-  and exposes `refresh()` for in-place attributes. Read the item README.
-- **`ui view` prefers the installed copy.** Pass `--registry` to inspect a
-  registry item instead; an older install without a README asks you to re-run
-  `ui add` to capture its markup contract.
+- **Behaviour elements own their markup contract.** They may snapshot markup on
+  connect (`<nd-select>` observes items and exposes `refresh()`), and Zag
+  rewrites named overlay ids - address parts with `[data-part="…"]`, never an
+  authored id. Read the item README.
+- **`ui view` prefers the installed copy.** Pass `--registry` for a registry
+  item; an older install without a README asks you to re-run `ui add`.
 
 ## Verify
 
