@@ -77,6 +77,9 @@ tool ↔ mapping ↔ OpenAPI.
 - **`.refine()` does not project to OpenAPI.** Use `.max()`, `.min()`, and
   `.regex()` for bounds the document should show; a refinement still validates
   but silently disappears from the spec.
+- **Role metadata is exact-match.** `@authorized('observer')` denies a
+  responder that does not hold that exact role. For "observer and above", do a
+  rank check in the handler (`principal.hasAnyRole(...)`) after `@authenticated`.
 - **`ndigo inspect` lists parameters under `mappings[]`**, not `routes[]`.
 
 ## Verify

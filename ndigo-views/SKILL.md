@@ -62,6 +62,15 @@ the view or the negotiated representation, not in the handler.
 6. Templates are cached per view name: a template edit takes effect on
    restart.
 
+The helper bag is `createFormattingService` from `@ndigo/core` plus the
+request's message source. Import the same formatter in the browser entry (a
+hydrated page re-renders what EJS rendered) so server and client output agree.
+
+A hydrated page is six wired places: the EJS template, the controller route
+returning `ModelAndView`, the resolver allow-list when the chain is composed,
+the `web/` entry with its CSS imports, the bundle's entry list, and the shared
+page stylesheet.
+
 ## Resolver chains
 
 An application registers **one** `viewResolvers()` entry: an array of

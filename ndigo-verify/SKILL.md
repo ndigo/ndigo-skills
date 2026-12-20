@@ -50,6 +50,10 @@ the other machine-readable commands emit one JSON document on stdout.
 - **Node tests never run a browser entry.** Typechecking and bundling do not
   execute `web/*.ts`; only a jsdom harness does. An observer-only page shipped
   a load-time crash with 82 Node tests green.
+- **jsdom needs the registry's shims.** Stub `ResizeObserver` and
+  `Element.prototype.scrollTo` before importing Zag-based elements.
+- **`bootBrowserEntry` awaits `entry()` once.** The module cache makes a second
+  call in the same file a no-op; call `vi.resetModules()` between tests.
 - **`bootNodeApp` skips `beforeStart`.** Every spec repeats `migrateOnBoot` +
   interceptor install; keep one app-side helper instead of copy-paste.
 - **Script fronts propagate exit codes.** A green `ndigo test` means the app's
