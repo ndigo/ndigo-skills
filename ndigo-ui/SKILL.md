@@ -40,10 +40,9 @@ compatibility: ">=0.0.1 <0.1.0"
   lives elsewhere (`web/ui`, `app/components`, …). The `theme` item targets
   `styles/` at the application root regardless of aliases.
 - **A fetch failure means a bad source, not a bad item.** `ui add` exits 2 when
-  a registry file 404s; pass `--registry <file|dir|URL>` to use another source.
-  `@ndigo/ui` ships `registry.json` plus the item sources it references, so
-  `--registry node_modules/@ndigo/ui/registry.json` is a complete offline
-  source; the hosted registry serves the same tree at each declared path.
+  a registry file 404s (the hosted registry has 404'd for item files); pass
+  `--registry <file|dir|URL>`. `--registry node_modules/@ndigo/ui/registry.json`
+  is a complete offline source: the package ships the index and its files.
 - **The `@/` alias is the consumer-side half of the contract.** Installed
   source imports `@/lib/base-element`; map `@/*` in **both** `tsconfig.json`
   (`paths`) and the bundler (esbuild `alias`, Vite `resolve.alias`).
@@ -102,8 +101,8 @@ tree, a bundle, and a static route:
   plan, `--skipInstall` when dependencies are managed separately.
 - **Behaviour elements own their markup contract.** They may snapshot markup on
   connect (`<nd-select>` observes items and exposes `refresh()`), and Zag
-  rewrites named overlay ids - address parts with `[data-part="…"]`, never an
-  authored id. Read the item README.
+  rewrites ids - named parts and sometimes the host itself (`file:…`). Address
+  parts with `[data-part="…"]` and hosts by tag. Read the item README.
 - **`ui view` prefers the installed copy.** Pass `--registry` for a registry
   item; an older install without a README asks you to re-run `ui add`.
 

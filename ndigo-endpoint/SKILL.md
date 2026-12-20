@@ -80,6 +80,10 @@ tool ↔ mapping ↔ OpenAPI.
 - **Role metadata is exact-match.** `@authorized('observer')` denies a
   responder that does not hold that exact role. For "observer and above", do a
   rank check in the handler (`principal.hasAnyRole(...)`) after `@authenticated`.
+- **A multipart file part binds as a union.** `fileValue('files')` yields
+  `MultipartFile | MultipartFile[] | null | undefined`: one part is the file
+  itself, several are an array, and a missing part is the parameter default
+  (`null`, not `undefined`). Normalize before reading `contentType`.
 - **`ndigo inspect` lists parameters under `mappings[]`**, not `routes[]`.
 
 ## Verify
