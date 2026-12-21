@@ -27,12 +27,9 @@ the view or the negotiated representation, not in the handler.
 
 ## Sequence
 
-1. Choose the representation: JSON for data, a named view for HTML, a
-   `ProducerView` for streams.
-2. Return `new ModelAndView('name', model)` or a view instance.
-3. If a new representation is needed, register a view resolver; do not branch
-   on `Accept` inside the handler.
-4. Verify the representation with an `Accept` request and its content type.
+1. Choose the representation, return `ModelAndView` or a view instance, and
+   register a resolver instead of branching on `Accept` in the handler.
+2. Verify with an `Accept` request and its content type.
 
 ## Server-rendered pages with EJS
 
@@ -62,24 +59,20 @@ the view or the negotiated representation, not in the handler.
 6. Templates are cached per view name: a template edit takes effect on
    restart.
 
-The helper bag is `createFormattingService` from `@ndigo/core`; import the same
-formatter in the browser entry so server and client output agree.
-
-A hydrated page is wired in six places: the EJS template, the route returning
-`ModelAndView`, the resolver allow-list, the `web/` entry and its CSS imports,
-the bundle entry list, and the page stylesheet.
+The helper bag is `createFormattingService` from `@ndigo/core`; share it with
+the browser entry. A hydrated page is wired in six places: template, route,
+allow-list, `web/` entry + CSS, bundle entry, page stylesheet.
 
 ## Resolver chains
 
-An application registers **one** `viewResolvers()` entry: an array of
-resolvers in preference order, first match wins.
+An application registers **one** `viewResolvers()` entry: an array in
+preference order, first match wins.
 
 ```ts
 @entry()
 viewResolvers(): ViewResolver[] {
     const ejs = new EJSViewResolver({ loader: new FileSystemResourceLoader(), prefix, suffix: '.ejs' });
-    ejs.viewNames = [/^incident-live$/]; // a property, not a constructor option
-    return [ejs, negotiatedResolver];
+    return [ejs, negotiatedResolver]; // ejs.viewNames = [...] when the chain needs it
 }
 ```
 
@@ -90,9 +83,18 @@ viewResolvers(): ViewResolver[] {
 - **A configured `viewNames` allow-list gates new pages.** Add the new view
   name or it falls through; without a list, EJS misses a template that does
   not exist.
-- **View names are one flat namespace** across technologies. Give an EJS
-  template and an A2UI view distinct names, or the earlier resolver serves
-  the wrong representation.
+- **View names are one flat namespace.** Keep EJS templates and A2UI views
+  distinct, or the earlier resolver serves the wrong representation.
+
+## Localization
+
+- Register a `MessageSource` as a context entry (a configuration class cannot
+  call `context.setMessageSource`); resolve the locale yourself on the server -
+  only `AcceptHeaderLanguageResolver` ships (the cookie one is browser-side).
+- `LANGUAGE_ATTRIBUTE` is applied at render time, after the handler, so a
+  handler that writes its own HTML must resolve the locale itself. Format with
+  `DateTimeFormatter`/`RelativeTimeFormatter` (`@ndigo/core`); placeholders
+  follow the adapter's `{{name}}` form.
 
 ## Traps
 
@@ -103,7 +105,7 @@ viewResolvers(): ViewResolver[] {
 - **The `ModelAndView` model needs an index signature.** A named `interface`
   is rejected at the type level; use a type alias or `Record<string, unknown>`.
 - **EJS and Web Components are resolver technologies.** The handler names a
-  view; the platform chooses the technology and target.
+  view; the platform chooses the technology.
 
 ## Verify
 
