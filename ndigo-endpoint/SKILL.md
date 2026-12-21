@@ -85,6 +85,11 @@ tool ↔ mapping ↔ OpenAPI.
   itself, several are an array, and a missing part is the parameter default
   (`null`, not `undefined`). Normalize before reading `contentType`.
 - **`ndigo inspect` lists parameters under `mappings[]`**, not `routes[]`.
+- **Validation failures are `422`** `application/problem+json` (binding
+  failures are `400`).
+- **A role change does not reach live sessions.** The principal is a
+  login-time snapshot: after changing roles, revoke the account's sessions
+  (`logoutAll(userId)`) or the old roles keep working.
 
 ## Verify
 

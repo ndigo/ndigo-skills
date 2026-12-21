@@ -62,14 +62,12 @@ the view or the negotiated representation, not in the handler.
 6. Templates are cached per view name: a template edit takes effect on
    restart.
 
-The helper bag is `createFormattingService` from `@ndigo/core` plus the
-request's message source. Import the same formatter in the browser entry (a
-hydrated page re-renders what EJS rendered) so server and client output agree.
+The helper bag is `createFormattingService` from `@ndigo/core`; import the same
+formatter in the browser entry so server and client output agree.
 
-A hydrated page is six wired places: the EJS template, the controller route
-returning `ModelAndView`, the resolver allow-list when the chain is composed,
-the `web/` entry with its CSS imports, the bundle's entry list, and the shared
-page stylesheet.
+A hydrated page is wired in six places: the EJS template, the route returning
+`ModelAndView`, the resolver allow-list, the `web/` entry and its CSS imports,
+the bundle entry list, and the page stylesheet.
 
 ## Resolver chains
 
@@ -89,8 +87,9 @@ viewResolvers(): ViewResolver[] {
   configurations that each register one (an app page resolver and a
   capability's negotiated representation) are last-write-wins; the loser's
   routes 404. Compose them in one array.
-- **The EJS resolver claims every name** and fails only at render, so it must
-  be allow-listed (`viewNames`) or it shadows every resolver after it.
+- **A configured `viewNames` allow-list gates new pages.** Add the new view
+  name or it falls through; without a list, EJS misses a template that does
+  not exist.
 - **View names are one flat namespace** across technologies. Give an EJS
   template and an A2UI view distinct names, or the earlier resolver serves
   the wrong representation.
@@ -101,6 +100,8 @@ viewResolvers(): ViewResolver[] {
   view or `ResponseEntity`.
 - **`>= 400` responses are problem details.** Throw a framework error or return
   `ResponseEntity` instead of hand-writing an error body.
+- **The `ModelAndView` model needs an index signature.** A named `interface`
+  is rejected at the type level; use a type alias or `Record<string, unknown>`.
 - **EJS and Web Components are resolver technologies.** The handler names a
   view; the platform chooses the technology and target.
 
