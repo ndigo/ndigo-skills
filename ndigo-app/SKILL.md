@@ -70,6 +70,15 @@ separate `web:build` for the client, because `build` cannot chain both.
   and `ndigo routes --json` emit one document; do not parse human output.
 - **Config keys are declared and value-free.** `ndigo inspect` reports key,
   type, and presence only — never read secrets from it.
+- **Inspect shows only what the app passes.** Jobs appear when the app passes
+  its registry (`inspectApplication({ context, jobs: context.getValue(JOB_HANDLER_REGISTRY) })`)
+  and config keys only for classes named in `configurationClasses`.
+- **`@property` does not convert types.** On a `@configuration` class the raw
+  environment value is stored (declare `string | number` and coerce); only
+  `@configurationProperties` runs the conversion service.
+- **Set dotted config keys literally.** Env names are not canonicalized:
+  `notifications.webhookUrl` needs that exact key (a config file, or
+  `env 'notifications.webhookUrl=…'`), not `NOTIFICATIONS_WEBHOOKURL`.
 
 ## Verify
 
