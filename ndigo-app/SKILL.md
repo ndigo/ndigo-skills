@@ -83,6 +83,16 @@ separate `web:build` for the client, because `build` cannot chain both.
 - **Set dotted config keys literally.** Env names are not canonicalized:
   `notifications.webhookUrl` needs that exact key (a config file, or
   `env 'notifications.webhookUrl=…'`), not `NOTIFICATIONS_WEBHOOKURL`.
+- **A management auto-configuration can shadow the platform mapping.**
+  `ManagementAutoConfiguration` contributes its own metadata mapping, which
+  claims every decorated route with only its own interceptors - the auth guard
+  and feature gate stop running (an anonymous mutation succeeds). Override
+  `handlerMappings()` to return `[]`; the platform mapping still serves the
+  management controllers.
+- **Flag keys with `-` do not resolve from nested property objects.** The
+  keypath parser rejects `-`, so `feature.incident-digest` is unreadable even
+  when `feature` holds `{ 'incident-digest': true }`; prefer camelCase flag
+  keys or a custom evaluator.
 
 ## Verify
 
