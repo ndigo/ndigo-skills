@@ -71,6 +71,16 @@ tool ↔ mapping ↔ OpenAPI.
   A missing source yields 400 problem+json.
 - **A repeated query parameter is an array.** `queryValue('tag')` can hand the
   handler a `string[]` for `?tag=a&tag=b`; type it `string | string[]` and pick.
+
+## Sockets
+
+- `@socketMapping` handlers bind arguments positionally; `SocketSession.params`
+  is empty in the Node adapter, so do not read it.
+- A handler that only pushes (awaits events, not `session.messages`) must watch
+  `session.closed` itself; the adapter only drains the generator.
+- Test over a real port: boot the app, connect Node's built-in `WebSocket`,
+  and send the session cookie through undici's nonstandard `headers` init
+  (cast it; the DOM types reject it). No mock socket client ships.
 - **Bound schemas must be JSON-Schema-representable.** No `.transform()` in
   `validatedBody`/`validatedQuery`: the OpenAPI lane fails with a bare
   `Transforms cannot be represented in JSON Schema`. Normalize in the handler.
