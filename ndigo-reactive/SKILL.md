@@ -54,8 +54,10 @@ source.addEventListener('timeline', (event) => {
 - The client tree needs its own tsconfig (`lib: ["DOM"]`) and an oxlint
   override for `@ndigo/no-browser-globals`; the server tree keeps the rule.
 - Stage-3 decorators need the framework's lowering pass before a bundler that
-  does not understand them; prefer the function API (`signal`, `effect`) in
-  plain modules.
+  does not understand them: a plain esbuild bundle cannot run `@reactive`,
+  `@signal`, or `@tagMapping`, so use the function API (`signal`, `effect`) in
+  browser entries unless the build lowers decorators.
+- Prefer the function API (`signal`, `effect`) in plain modules.
 
 ## Traps
 
