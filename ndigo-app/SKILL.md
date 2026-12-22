@@ -66,6 +66,10 @@ separate `web:build` for the client, because `build` cannot chain both.
 
 - **A route missing from `ndigo inspect` is not registered.** Boot does not
   scan every file; add the controller to the assembly.
+- **Add a framework dependency by declaring it.** Write `@ndigo/<pkg>` into
+  `package.json` and run `pnpm install`; `pnpm add` resolves against the public
+  registry and 404s (in a mirrored consumer the workspace overrides supply the
+  tarball).
 - **`--json` is for machines.** `ndigo doctor --json`, `ndigo commands --json`,
   and `ndigo routes --json` emit one document; do not parse human output.
 - **Config keys are declared and value-free.** `ndigo inspect` reports key,

@@ -93,12 +93,12 @@ tool ↔ mapping ↔ OpenAPI.
 
 ## Verify
 
-`ndigo inspect --json` shows the mapping; `ndigo openapi` includes the operation;
+`ndigo inspect` shows the mapping (it has no --json flag; `ndigo routes --json` is the machine form); `ndigo openapi` includes the operation;
 the handler returns the expected status for valid and invalid input.
 
 ## Example prompt
 
 > Add `GET /api/orders/:id` to the orders controller: bind `id` with
 > `pathValue`, validate the response shape, and register the controller. Start
-> with that single route, then confirm it with `ndigo inspect --json` and
+> with that single route, then confirm it with `ndigo inspect` and
 > `ndigo openapi`, and run the narrowest test.

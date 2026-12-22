@@ -76,7 +76,7 @@
         "ndigo openapi",
         "ndigo dev",
         "ndigo verify --capability agent-surface",
-        "ndigo inspect --json"
+        "ndigo routes --json"
       ]
     },
     {
