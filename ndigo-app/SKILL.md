@@ -97,6 +97,13 @@ separate `web:build` for the client, because `build` cannot chain both.
   resilience/telemetry guides show `new ApplicationBuilder(...).processors(...)`,
   but `createNodeApplication`/`createNodeContext` take it via
   `NodeApplicationInit.configureBuilder` - not a source in the configuration list.
+- **Hosted features on Node:** compose `FeatureContextMountManager` +
+  `FeatureRoutingRegistry`; the `createContext` factory must return an already
+  **refreshed** `MetadataConfigApplicationContext` (a plain `newChild` cannot
+  process `@configuration`), and the child gets its own `HANDLER_MAPPING` +
+  `DISPATCHER`. The partition router hands over a bare `PathRoute`, so copy
+  `method` and `attributes` onto the child route yourself. Child routes are
+  outside `ndigo inspect` and OpenAPI.
 
 ## Verify
 
