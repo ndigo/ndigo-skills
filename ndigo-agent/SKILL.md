@@ -49,6 +49,21 @@ capability does not add a second declaration.
   `scripts.mcp` value differs.
 - **Policy is per server.** Pass `readOnly`, `authorize`, and `confirm` where the
   registry is built; the capability's template starts read-only.
+- **`route-parity` checks the default surface.** It requires every
+  `@toolMapping` in the manifest to appear in the default `mcp` `tools/list`, so
+  once a mutating tool exists, "read-only by default" fails verification: make
+  the full surface the default and `--readOnly` the opt-in.
+- **One guarded tool makes `authorize` mandatory everywhere.** `readOnly: true`
+  does not exempt a registry: once an `@authenticated`/`@authorized` handler is
+  projected, every registry in the app (the stdio server, the copilot) throws
+  at construction without an `authorize` policy. Tool calls never run the HTTP
+  guards, so the policy is the only authorization.
+- **`consequential` projects to `destructiveHint`** (with `readOnly` it is
+  rejected at decoration). There is no neutral or idempotent hint, so a
+  non-destructive mutation still reads as destructive to a client.
+- **Resources are manifest/UI only.** `@ndigo/mcp` exposes `ndigo://manifest`,
+  `ndigo://routes`, `ndigo://config`, and `ui://` app HTML; there is no option
+  for app-defined resources or prompts.
 
 ## Verify
 
