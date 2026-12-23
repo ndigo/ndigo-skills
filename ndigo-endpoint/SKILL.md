@@ -90,6 +90,12 @@ tool ↔ mapping ↔ OpenAPI.
 - **Role metadata is exact-match.** `@authorized('observer')` denies a
   responder that does not hold that exact role. For "observer and above", do a
   rank check in the handler (`principal.hasAnyRole(...)`) after `@authenticated`.
+- **CSRF is per mapping, not per path.** `CSRFRouteHandlerInterceptor` checks
+  every request through its mapping; scope it with an app-owned wrapper when
+  only one form route needs it, and note the minted token is written to the
+  response only (re-mint in the handler to embed it).
+- **A browser form error is a `200` re-render.** `ResponseEntityView` turns
+  every status ≥ 400 into problem+json, so a 422 HTML page is not possible.
 - **A multipart file part binds as a union.** `fileValue('files')` yields
   `MultipartFile | MultipartFile[] | null | undefined`: one part is the file
   itself, several are an array, and a missing part is the parameter default

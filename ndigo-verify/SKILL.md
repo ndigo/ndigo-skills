@@ -59,6 +59,8 @@ the other machine-readable commands emit one JSON document on stdout.
 - **Multipart uploads:** send the raw body with the boundary header
   (`.rawBody(buffer).headers({ 'content-type': 'multipart/form-data; boundary=…' })`);
   the real parser runs, and `MockHTTP` accepts multipart limits.
+- **Form posts are not JSON:** `.body({...})` sends JSON. For urlencoded or
+  multipart, use `.rawBody()` with the matching `Content-Type`.
 - **Script fronts propagate exit codes.** A green `ndigo test` means the app's
   script exited 0, not that the CLI inspected the results.
 - **A plan conflict is not a warning.** `ndigo add --apply` writes nothing and
