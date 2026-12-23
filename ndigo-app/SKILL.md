@@ -93,6 +93,10 @@ separate `web:build` for the client, because `build` cannot chain both.
   keypath parser rejects `-`, so `feature.incident-digest` is unreadable even
   when `feature` holds `{ 'incident-digest': true }`; prefer camelCase flag
   keys or a custom evaluator.
+- **Advice processors in a preset app go through `configureBuilder`.** The
+  resilience/telemetry guides show `new ApplicationBuilder(...).processors(...)`,
+  but `createNodeApplication`/`createNodeContext` take it via
+  `NodeApplicationInit.configureBuilder` - not a source in the configuration list.
 
 ## Verify
 
