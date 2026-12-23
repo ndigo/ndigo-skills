@@ -101,9 +101,11 @@ separate `web:build` for the client, because `build` cannot chain both.
   `FeatureRoutingRegistry`; the `createContext` factory must return an already
   **refreshed** `MetadataConfigApplicationContext` (a plain `newChild` cannot
   process `@configuration`), and the child gets its own `HANDLER_MAPPING` +
-  `DISPATCHER`. The partition router hands over a bare `PathRoute`, so copy
-  `method` and `attributes` onto the child route yourself. Child routes are
-  outside `ndigo inspect` and OpenAPI.
+  `DISPATCHER`. The partition router hands over a bare `PathRoute` (copy
+  `method` and `attributes`), and child routes are outside `inspect`/OpenAPI.
+- **Rate limits are decoration-time literals**, and fixed-window buckets are
+  keyed by `(windowMs, client)` only: give each surface a distinct window or
+  they share one budget.
 
 ## Verify
 
