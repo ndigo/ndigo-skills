@@ -62,25 +62,17 @@ tool ↔ mapping ↔ OpenAPI.
 
 ## Traps
 
-- **Decorators are camelCase and TC39 stage-3.** Do not enable
-  `experimentalDecorators` or `emitDecoratorMetadata`; legacy forms break.
-- **A class-level verb decorator is a configuration error.** `@requestMapping`
-  may sit on the class; `@getMapping` and `@postMapping` belong on methods.
+- **Decorators are camelCase and TC39 stage-3.** Do not enable `experimentalDecorators` or
+  `emitDecoratorMetadata`; legacy forms break.
+- **A class-level verb decorator is a configuration error.** `@requestMapping` may sit
+  on the class; `@getMapping` and `@postMapping` belong on methods.
 - **Binding sources are explicit.** Use `pathValue`, `queryValue`, `bodyValue`,
-  `dataBinderValue`, `headerValue`, `cookieValue`, `requestPart`, `fileValue`.
-  A missing source yields 400 problem+json.
+  `dataBinderValue`, `headerValue`, `cookieValue`, `requestPart`, `fileValue`; a missing source is 400 problem+json.
 - **A repeated query parameter is an array.** `queryValue('tag')` can hand the
   handler a `string[]` for `?tag=a&tag=b`; type it `string | string[]` and pick.
-
-## Sockets
-
-- `@socketMapping` handlers bind arguments positionally; `SocketSession.params`
-  is empty in the Node adapter, so do not read it.
-- A handler that only pushes (awaits events, not `session.messages`) must watch
-  `session.closed` itself; the adapter only drains the generator.
-- Test over a real port: boot the app, connect Node's built-in `WebSocket`,
-  and send the session cookie through undici's nonstandard `headers` init
-  (cast it; the DOM types reject it). No mock socket client ships.
+- **`queryValue()` throws when there is no query string.** `PathRoute.data` is
+  `null` without one despite its non-null type; use `routeValue()` and `route.data?.name`.
+- **Validation failures are `422`** `application/problem+json`; binding failures are `400`.
 - **Bound schemas must be JSON-Schema-representable.** No `.transform()` in
   `validatedBody`/`validatedQuery`: the OpenAPI lane fails with a bare
   `Transforms cannot be represented in JSON Schema`. Normalize in the handler.
@@ -90,6 +82,9 @@ tool ↔ mapping ↔ OpenAPI.
 - **Role metadata is exact-match.** `@authorized('observer')` denies a
   responder that does not hold that exact role. For "observer and above", do a
   rank check in the handler (`principal.hasAnyRole(...)`) after `@authenticated`.
+- **A role change does not reach live sessions.** The principal is a
+  login-time snapshot: after changing roles, revoke the account's sessions
+  (`logoutAll(userId)`) or the old roles keep working.
 - **CSRF is per mapping, not per path.** `CSRFRouteHandlerInterceptor` checks
   every request through its mapping; scope it with an app-owned wrapper when
   only one form route needs it, and note the minted token is written to the
@@ -101,11 +96,16 @@ tool ↔ mapping ↔ OpenAPI.
   itself, several are an array, and a missing part is the parameter default
   (`null`, not `undefined`). Normalize before reading `contentType`.
 - **`ndigo inspect` lists parameters under `mappings[]`**, not `routes[]`.
-- **Validation failures are `422`** `application/problem+json` (binding
-  failures are `400`).
-- **A role change does not reach live sessions.** The principal is a
-  login-time snapshot: after changing roles, revoke the account's sessions
-  (`logoutAll(userId)`) or the old roles keep working.
+
+## Sockets
+
+- `@socketMapping` handlers bind arguments positionally; `SocketSession.params`
+  is empty in the Node adapter, so do not read it.
+- A handler that only pushes (awaits events, not `session.messages`) must watch
+  `session.closed` itself; the adapter only drains the generator.
+- Test over a real port: boot the app, connect Node's built-in `WebSocket`,
+  and send the session cookie through undici's nonstandard `headers` init
+  (cast it; the DOM types reject it). No mock socket client ships.
 
 ## Verify
 
