@@ -38,18 +38,14 @@ package: "@ndigo/dispatcher"
 `ndigo openapi` runs the app's `openapi` script. Two independent pieces:
 
 - **Serve the docs** (human-facing): register `OpenAPIDocsAutoConfiguration`
-  from `@ndigo/platform-node` in the application configurations (plus
-  `swagger-ui-dist`) to add `GET /v3/api-docs` and `/swagger-ui/`. Pass
-  `title`, `version`, `description`, `servers`, and an `accessGuard` when the
-  docs should not be public.
-- **Print the spec** (agent/CLI): an `openapi` script that boots the context
-  and generates from the dispatcher's mapping metadata:
+  from `@ndigo/platform-node` (plus `swagger-ui-dist`) for `GET /v3/api-docs`
+  and `/swagger-ui/`; it accepts `title`, `version`, `description`, `servers`,
+  and an `accessGuard`.
+- **Print the spec** (agent/CLI): an `openapi` script generating from the
+  dispatcher's mapping metadata:
 
   ```ts
-  const dispatcher = context.getValue<AbstractDispatcher>(DISPATCHER);
-  const tables = dispatcher.handlerMappings.filter(
-      (mapping) => 'getHandlerMethods' in mapping,
-  ) as RouteMappingTable[];
+  const tables = dispatcher.handlerMappings.filter((m) => 'getHandlerMethods' in m) as RouteMappingTable[];
   const document = new OpenAPISpecGenerator().generate(tables, { title, version });
   ```
 
@@ -62,10 +58,10 @@ tool ↔ mapping ↔ OpenAPI.
 
 ## Traps
 
-- **Decorators are camelCase and TC39 stage-3.** Do not enable `experimentalDecorators` or
-  `emitDecoratorMetadata`; legacy forms break.
-- **A class-level verb decorator is a configuration error.** `@requestMapping` may sit
-  on the class; `@getMapping` and `@postMapping` belong on methods.
+- **Decorators are camelCase and TC39 stage-3.** Never enable
+  `experimentalDecorators`/`emitDecoratorMetadata`; legacy forms break.
+- **A class-level verb decorator is a configuration error.** `@requestMapping`
+  may sit on the class; `@getMapping`/`@postMapping` belong on methods.
 - **Binding sources are explicit.** Use `pathValue`, `queryValue`, `bodyValue`,
   `dataBinderValue`, `headerValue`, `cookieValue`, `requestPart`, `fileValue`; a missing source is 400 problem+json.
 - **A repeated query parameter is an array.** `queryValue('tag')` can hand the
@@ -76,12 +72,11 @@ tool ↔ mapping ↔ OpenAPI.
 - **Bound schemas must be JSON-Schema-representable.** No `.transform()` in
   `validatedBody`/`validatedQuery`: the OpenAPI lane fails with a bare
   `Transforms cannot be represented in JSON Schema`. Normalize in the handler.
-- **`.refine()` does not project to OpenAPI.** Use `.max()`, `.min()`, and
-  `.regex()` for bounds the document should show; a refinement still validates
-  but silently disappears from the spec.
-- **Role metadata is exact-match.** `@authorized('observer')` denies a
-  responder that does not hold that exact role. For "observer and above", do a
-  rank check in the handler (`principal.hasAnyRole(...)`) after `@authenticated`.
+- **`.refine()` does not project to OpenAPI.** Use `.max()`, `.min()`, `.regex()`
+  for document-visible bounds; a refinement validates but vanishes from the spec.
+- **Role metadata is exact-match.** `@authorized('observer')` denies a responder
+  without that exact role; for "observer and above", use `@authenticated` then
+  `principal.hasAnyRole(...)` in the handler.
 - **A role change does not reach live sessions.** The principal is a
   login-time snapshot: after changing roles, revoke the account's sessions
   (`logoutAll(userId)`) or the old roles keep working.
@@ -96,6 +91,11 @@ tool ↔ mapping ↔ OpenAPI.
   itself, several are an array, and a missing part is the parameter default
   (`null`, not `undefined`). Normalize before reading `contentType`.
 - **`ndigo inspect` lists parameters under `mappings[]`**, not `routes[]`.
+- **Zod `.default()` reads as `required` in OpenAPI.** Defaulted query params
+  show up in `required`; make them optional and default in the handler if the
+  spec matters.
+- **Blank GET-form select values are `''`, not absent.** Strip blank strings
+  before `z.enum(...).optional()` validation.
 
 ## Sockets
 
