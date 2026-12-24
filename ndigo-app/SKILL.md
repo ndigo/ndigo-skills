@@ -76,9 +76,12 @@ separate `web:build` for the client, because `build` cannot chain both.
 - **Inspect shows only what the app passes.** Jobs appear when the app passes
   its registry (`inspectApplication({ context, jobs: context.getValue(JOB_HANDLER_REGISTRY) })`),
   config keys only for `configurationClasses`.
-- **`@property` does not convert types.** On a `@configuration` class the raw
-  environment value is stored (declare `string | number` and coerce); only
-  `@configurationProperties` runs the conversion service.
+- **`@property` converts only with a type argument.** `@property('key', Number)` runs
+  the conversion service; `@property('key')` stores the raw environment value.
+- **Custom advice** goes through `configureBuilder` in a preset app (not a
+  configuration source): declare `methodAnnotation<Spec>('ns:name')` from
+  `@ndigo/core` (not `@ndigo/advice`), and reach app services via
+  `invocation.target.applicationContext` at call time.
 - **Set dotted config keys literally.** Env names are not canonicalized:
   `notifications.webhookUrl` needs that exact key (a config file, or
   `env 'notifications.webhookUrl=…'`), not `NOTIFICATIONS_WEBHOOKURL`.
@@ -90,10 +93,6 @@ separate `web:build` for the client, because `build` cannot chain both.
   keypath parser rejects `-`, so `feature.incident-digest` is unreadable even
   when `feature` holds `{ 'incident-digest': true }`; prefer camelCase flag
   keys or a custom evaluator.
-- **Advice processors in a preset app go through `configureBuilder`.** The
-  resilience/telemetry guides show `new ApplicationBuilder(...).processors(...)`,
-  but `createNodeApplication`/`createNodeContext` take it via
-  `NodeApplicationInit.configureBuilder` - not a source in the configuration list.
 - **Hosted features on Node:** compose `FeatureContextMountManager` +
   `FeatureRoutingRegistry`; the `createContext` factory must return an already
   **refreshed** `MetadataConfigApplicationContext` (a plain `newChild` cannot
