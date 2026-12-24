@@ -8,7 +8,9 @@ package: "@ndigo/view"
 # Views and representations
 
 A handler returns a result; a **view** turns it into bytes. Keep the decision in
-the view or the negotiated representation, not in the handler.
+the view or the negotiated representation, not in the handler: return
+`ModelAndView` or a view instance, and register a resolver instead of branching
+on `Accept`. Verify with an `Accept` request and its content type.
 
 ## The surface
 
@@ -25,39 +27,29 @@ the view or the negotiated representation, not in the handler.
 `@ndigo/view` ships a version-matched export index at
 `node_modules/@ndigo/view/docs/llms.txt` when installed as a dependency.
 
-## Sequence
-
-1. Choose the representation, return `ModelAndView` or a view instance, and
-   register a resolver instead of branching on `Accept` in the handler.
-2. Verify with an `Accept` request and its content type.
-
 ## Server-rendered pages with EJS
 
 1. Declare `@ndigo/view-ejs`, then install (a direct `pnpm add @ndigo/...`
    resolves against the public registry and 404s).
-2. Register the resolver as a context entry:
+2. Register the resolver in the app's one `viewResolvers()` array:
 
    ```ts
-   @entry()
-   viewResolver() {
-       return new EJSViewResolver({
-           loader: new FileSystemResourceLoader(),
-           prefix: fileURLToPath(new URL('../views/', import.meta.url)),
-           suffix: '.ejs',
-       });
-   }
+   new EJSViewResolver({
+       loader: new FileSystemResourceLoader(),
+       prefix: fileURLToPath(new URL('../views/', import.meta.url)),
+       suffix: '.ejs',
+       viewNames: [/^incident-live$/, /^board$/], // allow-list
+   });
    ```
 
 3. Return `new ModelAndView('incident-live', { incident, timeline })`; the
    model's keys are the template locals, and the request adds `locale`, `t`,
    `formatDate`, `formatNumber`, and the other locale helpers.
 4. `<%= value %>` HTML-escapes; reserve `<%- %>` for markup the server built.
-5. Serve page assets through `StaticController` (`/static/*`) and reference
-   them with same-origin URLs: the platform's default CSP already admits
-   `script-src 'self'` and `style-src 'self'`, so there is no inline block to
-   hash-pin.
-6. Templates are cached per view name: a template edit takes effect on
-   restart.
+5. Serve page assets through `StaticController` (`/static/*`) with same-origin
+   URLs: the default CSP already admits `script-src 'self'` and
+   `style-src 'self'`, so there is no inline block to hash-pin.
+6. Templates are cached per view name: a template edit takes effect on restart.
 
 The helper bag is `createFormattingService` from `@ndigo/core`; share it with
 the browser entry. A hydrated page is wired in six places: template, route,
@@ -67,14 +59,6 @@ allow-list, `web/` entry + CSS, bundle entry, page stylesheet.
 
 An application registers **one** `viewResolvers()` entry: an array in
 preference order, first match wins.
-
-```ts
-@entry()
-viewResolvers(): ViewResolver[] {
-    const ejs = new EJSViewResolver({ loader: new FileSystemResourceLoader(), prefix, suffix: '.ejs' });
-    return [ejs, negotiatedResolver]; // ejs.viewNames = [...] when the chain needs it
-}
-```
 
 - **A second single `viewResolver` entry replaces the first.** Two
   configurations that each register one (an app page resolver and a
@@ -86,15 +70,31 @@ viewResolvers(): ViewResolver[] {
 - **View names are one flat namespace.** Keep EJS templates and A2UI views
   distinct, or the earlier resolver serves the wrong representation.
 
+## Negotiated representations
+
+- **Path extensions are not routes.** `/export.csv` is a different radix
+  segment from `/export`, so each extension needs its own mapped route
+  (`@getMapping('/export.csv')`); `PatternsRouteCondition.fileExtensions` is
+  not consumed by the dispatcher. Stacked route decorators on one method do
+  not accumulate - one method per route.
+- **`PathExtensionContentNegotiationStrategy` alone never 406s.** When no path
+  extension is registered and no `Accept` range matches, it returns `[]` and
+  the resolver serves the first candidate (JSON). Add an `Accept`-header
+  strategy after it to reach `NotAcceptableError` (406).
+- **`MockHTTP` does not finalize render-phase errors.** A 406 thrown during
+  view resolution shows as an empty `200`; assert negotiation errors over a
+  real server (`createRelayApplication` + `fetch`).
+- **`CSVView` takes explicit `columns`.** Without them it reads the first
+  record's keys (no header for an empty list) and stringifies every value
+  (`String(value ?? '')`), so nested objects need pre-projection.
+
 ## Localization
 
 - Register a `MessageSource` as a context entry (a configuration class cannot
-  call `context.setMessageSource`); resolve the locale yourself on the server -
-  only `AcceptHeaderLanguageResolver` ships (the cookie one is browser-side).
-- `LANGUAGE_ATTRIBUTE` is applied at render time, after the handler, so a
-  handler that writes its own HTML must resolve the locale itself. Format with
-  `DateTimeFormatter`/`RelativeTimeFormatter` (`@ndigo/core`); placeholders
-  follow the adapter's `{{name}}` form.
+  call `context.setMessageSource`); only `AcceptHeaderLanguageResolver` ships.
+- `LANGUAGE_ATTRIBUTE` applies at render time, after the handler: handler-rendered
+  HTML resolves the locale itself and formats with `@ndigo/core`'s
+  `DateTimeFormatter`/`RelativeTimeFormatter` (`{{name}}` placeholders).
 
 ## Traps
 
@@ -109,8 +109,7 @@ viewResolvers(): ViewResolver[] {
 
 ## Verify
 
-The response content type matches the negotiated representation, and the
-serialized body matches the view contract.
+The content type matches the negotiated representation; the body matches the view.
 
 ## Example prompt
 
