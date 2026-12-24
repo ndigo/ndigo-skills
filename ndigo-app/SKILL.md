@@ -68,15 +68,14 @@ separate `web:build` for the client, because `build` cannot chain both.
   scan every file; add the controller to the assembly.
 - **Add a framework dependency by declaring it.** Write `@ndigo/<pkg>` into
   `package.json` and run `pnpm install`; `pnpm add` resolves against the public
-  registry and 404s (in a mirrored consumer the workspace overrides supply the
-  tarball).
+  registry and 404s (mirrored consumers supply tarballs via workspace overrides).
 - **`--json` is for machines.** `ndigo doctor --json`, `ndigo commands --json`,
   and `ndigo routes --json` emit one document; do not parse human output.
 - **Config keys are declared and value-free.** `ndigo inspect` reports key,
   type, and presence only — never read secrets from it.
 - **Inspect shows only what the app passes.** Jobs appear when the app passes
-  its registry (`inspectApplication({ context, jobs: context.getValue(JOB_HANDLER_REGISTRY) })`)
-  and config keys only for classes named in `configurationClasses`.
+  its registry (`inspectApplication({ context, jobs: context.getValue(JOB_HANDLER_REGISTRY) })`),
+  config keys only for `configurationClasses`.
 - **`@property` does not convert types.** On a `@configuration` class the raw
   environment value is stored (declare `string | number` and coerce); only
   `@configurationProperties` runs the conversion service.
@@ -84,11 +83,9 @@ separate `web:build` for the client, because `build` cannot chain both.
   `notifications.webhookUrl` needs that exact key (a config file, or
   `env 'notifications.webhookUrl=…'`), not `NOTIFICATIONS_WEBHOOKURL`.
 - **A management auto-configuration can shadow the platform mapping.**
-  `ManagementAutoConfiguration` contributes its own metadata mapping, which
-  claims every decorated route with only its own interceptors - the auth guard
-  and feature gate stop running (an anonymous mutation succeeds). Override
-  `handlerMappings()` to return `[]`; the platform mapping still serves the
-  management controllers.
+  `ManagementAutoConfiguration`'s metadata mapping claims every decorated route
+  with only its own interceptors - the auth guard and feature gate stop running
+  (an anonymous mutation succeeds). Override `handlerMappings()` to return `[]`.
 - **Flag keys with `-` do not resolve from nested property objects.** The
   keypath parser rejects `-`, so `feature.incident-digest` is unreadable even
   when `feature` holds `{ 'incident-digest': true }`; prefer camelCase flag
@@ -106,6 +103,9 @@ separate `web:build` for the client, because `build` cannot chain both.
 - **Rate limits are decoration-time literals**, and fixed-window buckets are
   keyed by `(windowMs, client)` only: give each surface a distinct window or
   they share one budget.
+- **`@scheduled` tasks auto-start in every Node context** (HTTP, MCP stdio,
+  tests) and are named `<entry>.<method>`; stop the scheduler in tests or
+  guard the work.
 
 ## Verify
 

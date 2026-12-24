@@ -51,6 +51,10 @@ package: "@ndigo/orm"
   status) with a derived query instead (`findByIncidentIdOrderByIdAsc` on a
   `DrizzleDerivedQueryRepository`), which pushes both filter and order into
   SQL.
+- **NULL checks and derived fields are manual.** No `IS NULL` predicate exists,
+  so hiding nullable rows filters after the SQL page. `JSON.stringify` skips
+  prototype getters: a derived response field needs an explicit `toJSON()`.
+  Nullable columns still need a value on a new entity and in typed fixtures.
 - **An explicit entity list must be updated.** When the app registers entities
   by hand (`ENTITIES` in `db-tools.ts`), a new entity is invisible - `db
   generate` reports no changes - until it is added there.

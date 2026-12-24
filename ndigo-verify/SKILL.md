@@ -56,6 +56,9 @@ the other machine-readable commands emit one JSON document on stdout.
   call in the same file a no-op; call `vi.resetModules()` between tests.
 - **`bootNodeApp` skips `beforeStart`.** Every spec repeats `migrateOnBoot` +
   interceptor install; keep one app-side helper instead of copy-paste.
+- **Keep verify scripts off the durable database.** They boot the real app; set
+  `RELAY_DB_URL=:memory:` before `createRelayApplication`, or a regenerated
+  migration checksum makes `ndigo verify` fail on `./data/*.db` drift.
 - **Multipart uploads:** send the raw body with the boundary header
   (`.rawBody(buffer).headers({ 'content-type': 'multipart/form-data; boundary=…' })`);
   the real parser runs, and `MockHTTP` accepts multipart limits.

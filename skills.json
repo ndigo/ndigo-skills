@@ -172,6 +172,7 @@
         "ndigo verify --capability <id>",
         "ndigo verify --full",
         "ndigo verify --capability <id> --json",
+        "ndigo verify",
         "ndigo add --apply"
       ]
     },
