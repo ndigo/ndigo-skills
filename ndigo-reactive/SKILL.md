@@ -15,7 +15,7 @@ package: "@ndigo/signals"
 | Derived value  | `computed(() => …)` → `ReadonlySignal<T>`                              |
 | Side effect    | `effect(() => …)`, batched with `batch(() => …)` |
 | Decorator form | `@signal`, `@computed`, `@effect`, `@reactive`   |
-| Teardown       | `dispose()` on the owner                         |
+| Teardown       | `dispose()` on the owner; `effect()` returns its stop function |
 
 `@ndigo/signals` ships a version-matched export index at
 `node_modules/@ndigo/signals/docs/llms.txt` when installed as a dependency.
