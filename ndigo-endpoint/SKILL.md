@@ -24,25 +24,18 @@ package: "@ndigo/dispatcher"
 
 ## Sequence
 
-1. Put the class under `src/` with `@requestMapping` and method decorators.
-2. Bind every handler parameter explicitly; an unbound required parameter is a
-   400, not a guessed value.
-3. Validate with the Zod schema that also feeds the OpenAPI document; do not
-   hand-write a second schema.
-4. Register the controller in the application assembly.
-5. Verify: `ndigo inspect` (route, mapping, parameters), `ndigo openapi`, then a
-   request against `ndigo dev`.
+1. Under `src/`: `@requestMapping` on the class, verb decorators on methods, every
+   parameter bound explicitly (an unbound required one is 400), and the Zod schema
+   that also feeds OpenAPI. Register the controller in the application assembly.
+2. Verify: `ndigo inspect`, `ndigo openapi`, then a request against `ndigo dev`.
 
 ## OpenAPI document
 
 `ndigo openapi` runs the app's `openapi` script. Two independent pieces:
 
-- **Serve the docs** (human-facing): register `OpenAPIDocsAutoConfiguration`
-  from `@ndigo/platform-node` (plus `swagger-ui-dist`) for `GET /v3/api-docs`
-  and `/swagger-ui/`; it accepts `title`, `version`, `description`, `servers`,
-  and an `accessGuard`.
-- **Print the spec** (agent/CLI): an `openapi` script generating from the
-  dispatcher's mapping metadata:
+- **Serve the docs**: register `OpenAPIDocsAutoConfiguration` (`@ndigo/platform-node`
+  + `swagger-ui-dist`) for `/v3/api-docs` and `/swagger-ui/`.
+- **Print the spec** for the CLI/agent: an `openapi` script over the mapping metadata:
 
   ```ts
   const tables = dispatcher.handlerMappings.filter((m) => 'getHandlerMethods' in m) as RouteMappingTable[];
@@ -56,22 +49,32 @@ projected, so declare real statuses with `@apiDocs({ responses })` (declaring
 `ndigo verify --capability agent-surface` checks tool ↔ mapping only; with it,
 tool ↔ mapping ↔ OpenAPI.
 
+## Error mapping
+
+- `@errorMapping(ErrorClass)` maps an error to a view (matching is `instanceof`).
+  On the default resolver the mapped method gets **no arguments** (despite the
+  guide's `(route, error, handlerMethod)`), its exceptions are swallowed, and an
+  `async` handler is not awaited (`200 {"viewName":"index"}`); subclass
+  `MetadataErrorResolver` to pass them.
+- `ProblemDetails`/`writeProblem` drops extension members - emit extensions from
+  your own view. `ModelAndView` needs a `View` (`AbstractView`), not a bare
+  `ProducerView`. Customizing one error-resolver link means re-declaring the
+  platform default list.
+
 ## Traps
 
 - **Decorators are camelCase and TC39 stage-3.** Never enable
-  `experimentalDecorators`/`emitDecoratorMetadata`; legacy forms break.
-- **A class-level verb decorator is a configuration error.** `@requestMapping`
-  may sit on the class; `@getMapping`/`@postMapping` belong on methods.
-- **Binding sources are explicit.** Use `pathValue`, `queryValue`, `bodyValue`,
-  `dataBinderValue`, `headerValue`, `cookieValue`, `requestPart`, `fileValue`; a missing source is 400 problem+json.
+  `experimentalDecorators`/`emitDecoratorMetadata`; `@requestMapping` may sit on
+  the class while `@getMapping`/`@postMapping` belong on methods.
+- **Binding sources are explicit:** `pathValue`, `queryValue`, `bodyValue`,
+  `dataBinderValue`, `headerValue`, `cookieValue`, `requestPart`, `fileValue`; a missing source is 400.
 - **A repeated query parameter is an array.** `queryValue('tag')` can hand the
   handler a `string[]` for `?tag=a&tag=b`; type it `string | string[]` and pick.
 - **`queryValue()` throws when there is no query string.** `PathRoute.data` is
   `null` without one despite its non-null type; use `routeValue()` and `route.data?.name`.
 - **Validation failures are `422`** `application/problem+json`; binding failures are `400`.
 - **Bound schemas must be JSON-Schema-representable.** No `.transform()` in
-  `validatedBody`/`validatedQuery`: the OpenAPI lane fails with a bare
-  `Transforms cannot be represented in JSON Schema`. Normalize in the handler.
+  `validatedBody`/`validatedQuery` (the OpenAPI lane throws); normalize in the handler.
 - **`.refine()` does not project to OpenAPI.** Use `.max()`, `.min()`, `.regex()`
   for document-visible bounds; a refinement validates but vanishes from the spec.
 - **Role metadata is exact-match.** `@authorized('observer')` denies a responder
@@ -91,11 +94,8 @@ tool ↔ mapping ↔ OpenAPI.
   itself, several are an array, and a missing part is the parameter default
   (`null`, not `undefined`). Normalize before reading `contentType`.
 - **`ndigo inspect` lists parameters under `mappings[]`**, not `routes[]`.
-- **Zod `.default()` reads as `required` in OpenAPI.** Defaulted query params
-  show up in `required`; make them optional and default in the handler if the
-  spec matters.
-- **Blank GET-form select values are `''`, not absent.** Strip blank strings
-  before `z.enum(...).optional()` validation.
+- **Zod `.default()` reads as `required` in OpenAPI**, and blank GET-form select
+  values are `''` (not absent): strip blanks before `z.enum(...).optional()`.
 
 ## Sockets
 
