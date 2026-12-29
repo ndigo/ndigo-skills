@@ -68,7 +68,7 @@
     },
     {
       "id": "ndigo-endpoint",
-      "description": "Adds and validates HTTP and WebSocket endpoints. Use when creating controllers, binding request data, validating input, or shaping errors.",
+      "description": "Adds and validates HTTP, WebSocket, and STOMP endpoints. Use when creating controllers, binding request data, validating input, or shaping errors.",
       "package": "@ndigo/dispatcher",
       "compatibility": ">=0.0.1 <0.1.0",
       "commands": [

@@ -1,6 +1,6 @@
 ---
 name: ndigo-endpoint
-description: Adds and validates HTTP and WebSocket endpoints. Use when creating controllers, binding request data, validating input, or shaping errors.
+description: Adds and validates HTTP, WebSocket, and STOMP endpoints. Use when creating controllers, binding request data, validating input, or shaping errors.
 compatibility: ">=0.0.1 <0.1.0"
 package: "@ndigo/dispatcher"
 ---
@@ -17,7 +17,7 @@ package: "@ndigo/dispatcher"
 | Binding              | `@parameters({ id: pathValue(), q: queryValue('q'), body: bodyValue() })` |
 | Validation           | `@validatedBy(Schema)`, `@validatedBody`, `@validatedQuery`               |
 | Errors               | `@errorMapping`, RFC 9457 problem details                                 |
-| WebSocket            | `@socketMapping('/chat')`                                                 |
+| WebSocket / STOMP    | `@socketMapping('/chat')`, `@stompMapping('/stomp')`                      |
 
 `@ndigo/dispatcher` ships a version-matched export index at
 `node_modules/@ndigo/dispatcher/docs/llms.txt` when installed as a dependency.
@@ -80,13 +80,13 @@ tool ↔ mapping ↔ OpenAPI.
 - **Role metadata is exact-match.** `@authorized('observer')` denies a responder
   without that exact role; for "observer and above", use `@authenticated` then
   `principal.hasAnyRole(...)` in the handler.
-- **A role change does not reach live sessions.** The principal is a
-  login-time snapshot: after changing roles, revoke the account's sessions
-  (`logoutAll(userId)`) or the old roles keep working.
+- **A role change does not reach live sessions.** The principal is a login-time
+  snapshot: after changing roles, call `logoutAll(userId)` or old roles persist.
+- **Ambient principal:** read it with `currentPrincipal()` (`@ndigo/platform-node`);
+  adding a principal parameter to an `@audited` handler changes the audited args.
 - **CSRF is per mapping, not per path.** `CSRFRouteHandlerInterceptor` checks
-  every request through its mapping; scope it with an app-owned wrapper when
-  only one form route needs it, and note the minted token is written to the
-  response only (re-mint in the handler to embed it).
+  every request through its mapping; scope with an app-owned wrapper when only
+  one form route needs it; the minted token is response-only (re-mint in handler).
 - **A browser form error is a `200` re-render.** `ResponseEntityView` turns
   every status ≥ 400 into problem+json, so a 422 HTML page is not possible.
 - **A multipart file part binds as a union.** `fileValue('files')` yields
@@ -99,22 +99,22 @@ tool ↔ mapping ↔ OpenAPI.
 
 ## Sockets
 
-- `@socketMapping` handlers bind arguments positionally; `SocketSession.params`
-  is empty in the Node adapter, so do not read it.
-- A handler that only pushes (awaits events, not `session.messages`) must watch
-  `session.closed` itself; the adapter only drains the generator.
-- Test over a real port: boot the app, connect Node's built-in `WebSocket`,
-  and send the session cookie through undici's nonstandard `headers` init
-  (cast it; the DOM types reject it). No mock socket client ships.
+- `@socketMapping` handlers bind arguments positionally (`SocketSession.params`
+  is empty in Node); a push-only handler (awaits events, not `session.messages`)
+  must watch `session.closed` itself - the adapter only drains the generator.
+- Test over a real port: Node's `WebSocket` with undici's `headers` init (cast
+  it), or a custom `transportFactory` for `STOMPClient`/`WebSocketClient` (no
+  cookie seam; `subscribe()` has no receipt - await a barrier SEND's receipt).
+- STOMP: `@stompMapping` + `STOMPBroker` (`@ndigo/socket`). Upgrade auth is the
+  socket authenticator (refusal closes `1008`, no ERROR frame); roles go in
+  broker `authorize`, `/user/*` scope in `resolveUser`.
 
 ## Verify
 
-`ndigo inspect` shows the mapping (it has no --json flag; `ndigo routes --json` is the machine form); `ndigo openapi` includes the operation;
-the handler returns the expected status for valid and invalid input.
+`ndigo inspect` (no --json) shows the mapping; `ndigo routes --json` is the machine form; `ndigo openapi` includes the operation; the handler returns the expected status for valid and invalid input.
 
 ## Example prompt
 
-> Add `GET /api/orders/:id` to the orders controller: bind `id` with
-> `pathValue`, validate the response shape, and register the controller. Start
-> with that single route, then confirm it with `ndigo inspect` and
-> `ndigo openapi`, and run the narrowest test.
+> Add `GET /api/orders/:id`: bind `id` with `pathValue`, validate the response
+> shape, register the controller, confirm it with `ndigo inspect` and `ndigo openapi`,
+> and run the narrowest test.
