@@ -66,9 +66,8 @@ separate `web:build` for the client, because `build` cannot chain both.
 
 - **A route missing from `ndigo inspect` is not registered.** Boot does not
   scan every file; add the controller to the assembly.
-- **Add a framework dependency by declaring it.** Write `@ndigo/<pkg>` into
-  `package.json` and run `pnpm install`; `pnpm add` resolves against the public
-  registry and 404s (mirrored consumers supply tarballs via workspace overrides).
+- **Add a framework dependency by declaring it** in `package.json` + `pnpm install`;
+  `pnpm add` queries the public registry and 404s (mirrors use workspace overrides).
 - **`--json` is for machines.** `ndigo doctor --json`, `ndigo commands --json`,
   and `ndigo routes --json` emit one document; do not parse human output.
 - **Config keys are declared and value-free.** `ndigo inspect` reports key,
@@ -76,15 +75,18 @@ separate `web:build` for the client, because `build` cannot chain both.
 - **Inspect shows only what the app passes.** Jobs appear when the app passes
   its registry (`inspectApplication({ context, jobs: context.getValue(JOB_HANDLER_REGISTRY) })`),
   config keys only for `configurationClasses`.
-- **`@property` converts only with a type argument.** `@property('key', Number)` runs
-  the conversion service; `@property('key')` stores the raw environment value.
+- **`@property('key', Number)` runs conversion; `@property('key')` stores raw strings.**
 - **Custom advice** goes through `configureBuilder` in a preset app (not a
   configuration source): declare `methodAnnotation<Spec>('ns:name')` from
   `@ndigo/core` (not `@ndigo/advice`), and reach app services via
   `invocation.target.applicationContext` at call time.
 - **Set dotted config keys literally.** Env names are not canonicalized:
-  `notifications.webhookUrl` needs that exact key (a config file, or
-  `env 'notifications.webhookUrl=…'`), not `NOTIFICATIONS_WEBHOOKURL`.
+  `notifications.webhookUrl` needs that key (config file or `env 'notifications.webhookUrl=…'`).
+- **Live config binds in real boot only.** `@refreshScope` rebinds via
+  `createNodeContext`/`createNodeApplication`; `bootNodeApp` skips binding. Stub
+  `configServer` with injected `fetch` (skips the https check) + `scheduler`.
+- **Optional secrets:** wire `builder.secrets(AESGCMCipher.fromEnvironment())` only
+  when `NDIGO_SECRET_KEY` is set — otherwise it throws at boot.
 - **A management auto-configuration can shadow the platform mapping.**
   `ManagementAutoConfiguration`'s metadata mapping claims every decorated route
   with only its own interceptors - the auth guard and feature gate stop running
@@ -99,9 +101,8 @@ separate `web:build` for the client, because `build` cannot chain both.
   process `@configuration`), and the child gets its own `HANDLER_MAPPING` +
   `DISPATCHER`. The partition router hands over a bare `PathRoute` (copy
   `method` and `attributes`), and child routes are outside `inspect`/OpenAPI.
-- **Rate limits are decoration-time literals**, and fixed-window buckets are
-  keyed by `(windowMs, client)` only: give each surface a distinct window or
-  they share one budget.
+- **Rate limits are decoration-time literals**; fixed-window buckets key on
+  `(windowMs, client)` only — give each surface its own window or budgets merge.
 - **`@scheduled` tasks auto-start in every Node context** (HTTP, MCP stdio,
   tests) and are named `<entry>.<method>`; stop the scheduler in tests or
   guard the work.
