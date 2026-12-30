@@ -1,6 +1,6 @@
 ---
 name: ndigo-persistence
-description: Works with Ndigo entities, ORM schemas, and journaled migrations. Use when adding a table or entity, generating or applying a migration, or checking database status.
+description: Works with Ndigo entities, ORM schemas, journaled migrations, and shared-file SQLite locks. Use when adding a table or entity, generating or applying a migration, checking database status, or running multi-process stores.
 compatibility: ">=0.0.1 <0.1.0"
 package: "@ndigo/orm"
 ---
@@ -62,6 +62,21 @@ package: "@ndigo/orm"
   statements before passing an accept flag.
 - **A missing adapter is not a database.** `ndigo db list` shows the registered
   adapters and the default; `--db <name>` selects among them.
+
+## Shared-file SQLite and clusters
+
+- `@ndigo/locks` ships only `InProcessLockDriver`/`WebLocksLockDriver` (Redis lives in
+  `@ndigo/redis`): a multi-process SQLite app needs its own `LOCK_DRIVER` (lease table +
+  fencing tokens); an app `@entry(LOCK_DRIVER)` replaces the auto-configured in-process one.
+- libSQL's native `busy_timeout` blocks Node's event loop — keep it small (~100 ms),
+  enable WAL, and retry `SQLITE_BUSY` in JS; `DrizzleDataSourceInit` has no pool/timeout
+  option, so use a dedicated `@libsql/client` for background stores and touch every pooled
+  connection if you set pragmas.
+- Every boot takes the migration lease even when nothing is pending: concurrent slots hit
+  "another migration run holds the lease" — wait and retry; a failed release can strand
+  the lease for 60 s.
+- `@scheduled({ lock })` releases after the run and `fixedRate` anchors per process: for
+  cluster single-execution use cron + a retained per-fire claim key.
 
 ## Verify
 

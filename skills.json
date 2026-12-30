@@ -45,9 +45,8 @@
         "ndigo test",
         "ndigo lint",
         "ndigo typecheck",
+        "ndigo serve --cluster N",
         "ndigo doctor --json",
-        "ndigo commands --json",
-        "ndigo routes --json",
         "ndigo new orders --preset api"
       ]
     },
@@ -94,7 +93,7 @@
     },
     {
       "id": "ndigo-persistence",
-      "description": "Works with Ndigo entities, ORM schemas, and journaled migrations. Use when adding a table or entity, generating or applying a migration, or checking database status.",
+      "description": "Works with Ndigo entities, ORM schemas, journaled migrations, and shared-file SQLite locks. Use when adding a table or entity, generating or applying a migration, checking database status, or running multi-process stores.",
       "package": "@ndigo/orm",
       "compatibility": ">=0.0.1 <0.1.0",
       "commands": [

@@ -68,8 +68,7 @@ separate `web:build` for the client, because `build` cannot chain both.
   scan every file; add the controller to the assembly.
 - **Add a framework dependency by declaring it** in `package.json` + `pnpm install`;
   `pnpm add` queries the public registry and 404s (mirrors use workspace overrides).
-- **`--json` is for machines.** `ndigo doctor --json`, `ndigo commands --json`,
-  and `ndigo routes --json` emit one document; do not parse human output.
+- **`--json` is for machines** (`doctor`, `commands`, `routes`); never parse human output.
 - **Config keys are declared and value-free.** `ndigo inspect` reports key,
   type, and presence only — never read secrets from it.
 - **Inspect shows only what the app passes.** Jobs appear when the app passes
@@ -103,9 +102,10 @@ separate `web:build` for the client, because `build` cannot chain both.
   `method` and `attributes`), and child routes are outside `inspect`/OpenAPI.
 - **Rate limits are decoration-time literals**; fixed-window buckets key on
   `(windowMs, client)` only — give each surface its own window or budgets merge.
-- **`@scheduled` tasks auto-start in every Node context** (HTTP, MCP stdio,
-  tests) and are named `<entry>.<method>`; stop the scheduler in tests or
-  guard the work.
+- **`@scheduled` tasks auto-start in every Node context** (HTTP, MCP, tests) and
+  are named `<entry>.<method>`; stop the scheduler in tests or guard the work.
+- **Clustering:** `ndigo serve --cluster N` needs `--port <base>` or all slots share
+  one port; run slots single-process (`node --import tsx`) so SIGKILL reaches the app.
 
 ## Verify
 
