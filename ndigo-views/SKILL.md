@@ -42,30 +42,25 @@ on `Accept`. Verify with an `Accept` request and its content type.
    });
    ```
 
-3. Return `new ModelAndView('incident-live', { incident, timeline })`; the
-   model's keys are the template locals, and the request adds `locale`, `t`,
-   `formatDate`, `formatNumber`, and the other locale helpers.
+3. Return `new ModelAndView('incident-live', { incident, timeline })`; model keys are template
+   locals, and the request adds `locale`, `t`, `formatDate`, `formatNumber`, etc.
 4. `<%= value %>` HTML-escapes; reserve `<%- %>` for markup the server built.
 5. Serve page assets through `StaticController` (`/static/*`) with same-origin URLs: the
    default CSP admits `script-src 'self'`/`style-src 'self'` (no inline hash to pin).
 6. Templates are cached per view name: a template edit takes effect on restart.
 
-The helper bag is `createFormattingService` from `@ndigo/core`; share it with
-the browser entry. A hydrated page is wired in six places: template, route,
-allow-list, `web/` entry + CSS, bundle entry, page stylesheet.
+The helper bag is `createFormattingService` (`@ndigo/core`); share it with the browser entry.
+A hydrated page wires template, route, allow-list, `web/` entry + CSS, bundle entry, stylesheet.
 
 ## Resolver chains
 
 An application registers **one** `viewResolvers()` entry: an array in
 preference order, first match wins.
 
-- **A second single `viewResolver` entry replaces the first.** Two
-  configurations that each register one (an app page resolver and a
-  capability's negotiated representation) are last-write-wins; the loser's
-  routes 404. Compose them in one array.
-- **A configured `viewNames` allow-list gates new pages.** Add the new view
-  name or it falls through; without a list, EJS misses a template that does
-  not exist.
+- **A second single `viewResolver` entry replaces the first.** App page resolver + negotiated
+  representation are last-write-wins; the loser's routes 404. Compose them in one array.
+- **A configured `viewNames` allow-list gates new pages.** Add the new view name or it falls
+  through; without a list, EJS misses a template that does not exist.
 - **View names are one flat namespace.** Keep EJS templates and A2UI views
   distinct, or the earlier resolver serves the wrong representation.
 
@@ -106,6 +101,8 @@ preference order, first match wins.
   view; the platform chooses the technology.
 - **Static mounts:** `StaticFileView` serves `route.path` verbatim (re-path greedy params; `target` unused);
   `spaFallback` treats `*/*` as HTML (gate extensions); `.map` is MIME-blocked; OPTIONS is 404 — build `.gz`/`.br` twins, revalidate unhashed assets.
+- **View targeters:** `RouteViewTargeter` matches `route.path` (no leading slash, root `''`); `{mount,eventMap}` is per instance (not per entry); bridged DOM events must bubble (`composed` for shadow) and `detail` is the payload. `VIEW_TARGET_ATTRIBUTE` (`__dispatch:viewTarget`) holds a target, `AttributeViewTargeter`'s `viewTarget` holds a selector string — static config only.
+- **Targeter lifecycle:** a `viewTargeters` array entry is not context-destroyed — register each targeter as a token entry or call `destroyViewTargeters`; caches have no single-target evict (`destroy()` kills the targeter); targeter imports touch `HTMLElement` (browser-only modules).
 
 ## Verify
 
