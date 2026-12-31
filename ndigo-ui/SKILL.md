@@ -25,9 +25,10 @@ compatibility: ">=0.0.1 <0.1.0"
   <item>` reads it offline (attributes, events, methods, keyboard/ARIA notes).
 - Installed source is copied into the application and belongs to it (no runtime package).
 - `theme` and `lib` are foundation items; items declare `registryDependencies` and `ui add` installs them first.
-- `@ndigo/ui` ships a version-matched export index at
-  `node_modules/@ndigo/ui/docs/llms.txt` when installed as a dependency.
-
+- `@ndigo/ui` (from the separate `ndigo-ui` project) ships `registry.json`
+  plus item sources, so `--registry node_modules/@ndigo/ui/registry.json` is
+  a complete offline source; its `docs/llms.txt` is the registry-item
+  catalogue, not a package export index.
 ## Registry source and aliases
 
 `ndigo.ui.json` is written by `ui init` with the hosted registry
