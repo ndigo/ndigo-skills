@@ -74,6 +74,9 @@ the other machine-readable commands emit one JSON document on stdout.
   variable.
 - **Generated content is not hand-edited.** Registry files and
   `.agents/skills/` are regenerated; edit the source, then regenerate.
+- **MCP stdio probes leak descendants if you kill only the direct child.** The verify
+  probe and tests spawn `pnpm → sh → tsx → node src/mcp.ts`; stop the process group (or
+  spawn node directly) and check `pgrep -f '[s]rc/mcp.ts'` after a verify run.
 
 ## Verify
 

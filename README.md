@@ -25,7 +25,7 @@ ndigo ai init
 | `ndigo-debug` | — | Diagnoses a failing Ndigo application with the CLI's introspection surfaces |
 | `ndigo-endpoint` | @ndigo/dispatcher | Adds and validates HTTP, WebSocket, and STOMP endpoints |
 | `ndigo-model` | @ndigo/ai | Adds a bounded, provider-neutral model loop with streaming and structured output |
-| `ndigo-persistence` | @ndigo/orm | Works with Ndigo entities, ORM schemas, journaled migrations, and shared-file SQLite locks |
+| `ndigo-persistence` | @ndigo/orm | Works with Ndigo entities, ORM schemas, journaled migrations, shared-file SQLite locks, and the transactional outbox |
 | `ndigo-reactive` | @ndigo/signals | Adds reactive state with Ndigo signals, computed values, and effects |
 | `ndigo-ui` | — | Uses the Ndigo UI design system and copy-in registry |
 | `ndigo-upgrade` | — | Upgrades Ndigo packages and adapts an application to framework changes |

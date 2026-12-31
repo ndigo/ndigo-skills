@@ -1,6 +1,6 @@
 ---
 name: ndigo-persistence
-description: Works with Ndigo entities, ORM schemas, journaled migrations, and shared-file SQLite locks. Use when adding a table or entity, generating or applying a migration, checking database status, or running multi-process stores.
+description: Works with Ndigo entities, ORM schemas, journaled migrations, shared-file SQLite locks, and the transactional outbox. Use when adding a table or entity, generating or applying a migration, checking status, running multi-process stores, or wiring durable side effects.
 compatibility: ">=0.0.1 <0.1.0"
 package: "@ndigo/orm"
 ---
@@ -77,6 +77,15 @@ package: "@ndigo/orm"
   the lease for 60 s.
 - `@scheduled({ lock })` releases after the run and `fixedRate` anchors per process: for
   cluster single-execution use cron + a retained per-fire claim key.
+
+## Transactional outbox
+
+- `LibSQLOutboxStore` must share the data-source client so `append()` joins `TRANSACTIONS.run()`;
+  its DDL runs in the constructor (before migrations).
+- `OutboxRelay` auto-starts when registered (no init opt-out — subclass or set
+  `isAutoStartup = false` if the app owns start); shutdown calls `destroy()`, not `close()`.
+- `JobOutboxPublisher` passes only `type`/`payload` (no `maxAttempts`/`timeoutMs`): enforce
+  per-row retry and timeout inside the handler; `outbox.size()` counts unpublished rows only.
 
 ## Verify
 

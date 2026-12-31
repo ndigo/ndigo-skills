@@ -93,7 +93,7 @@
     },
     {
       "id": "ndigo-persistence",
-      "description": "Works with Ndigo entities, ORM schemas, journaled migrations, and shared-file SQLite locks. Use when adding a table or entity, generating or applying a migration, checking database status, or running multi-process stores.",
+      "description": "Works with Ndigo entities, ORM schemas, journaled migrations, shared-file SQLite locks, and the transactional outbox. Use when adding a table or entity, generating or applying a migration, checking status, running multi-process stores, or wiring durable side effects.",
       "package": "@ndigo/orm",
       "compatibility": ">=0.0.1 <0.1.0",
       "commands": [
