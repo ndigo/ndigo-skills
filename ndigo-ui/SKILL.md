@@ -1,6 +1,6 @@
 ---
 name: ndigo-ui
-description: Uses the Ndigo UI design system and copy-in registry. Use when adding UI components, tokens, or theming to an application.
+description: Uses the Ndigo UI design system, copy-in registry, and accessible form-associated components. Use when adding UI components, tokens, accessibility, or theming to an application.
 compatibility: ">=0.0.1 <0.1.0"
 ---
 
@@ -23,10 +23,8 @@ compatibility: ">=0.0.1 <0.1.0"
   install aliases; `ui.lock.json` records a SHA-256 per installed file.
 - `ui add` installs each item's README beside its first file; `ndigo ui view
   <item>` reads it offline (attributes, events, methods, keyboard/ARIA notes).
-- Installed source is copied into the application and belongs to it; there is
-  no runtime component package.
-- `theme` and `lib` are foundation items. Items declare their
-  `registryDependencies`; `ui add` installs them first.
+- Installed source is copied into the application and belongs to it (no runtime package).
+- `theme` and `lib` are foundation items; items declare `registryDependencies` and `ui add` installs them first.
 - `@ndigo/ui` ships a version-matched export index at
   `node_modules/@ndigo/ui/docs/llms.txt` when installed as a dependency.
 
@@ -36,16 +34,14 @@ compatibility: ">=0.0.1 <0.1.0"
 (`https://ndigo.dev/r/registry.json`) and default aliases (`src/ui`, `src/lib`,
 `src/components`, `src/hooks`).
 
-- **Set the aliases before adding.** Edit `ndigo.ui.json` when the client tree
-  lives elsewhere (`web/ui`, `app/components`, …). The `theme` item targets
-  `styles/` at the application root regardless of aliases.
+- **Set the aliases before adding.** Edit `ndigo.ui.json` when the client tree lives elsewhere
+  (`web/ui`, …); `theme` targets `styles/` at the application root regardless of aliases.
 - **A fetch failure means a bad source, not a bad item.** `ui add` exits 2 when
   a registry file 404s (the hosted registry has 404'd for item files); pass
   `--registry <file|dir|URL>`. `--registry node_modules/@ndigo/ui/registry.json`
   is a complete offline source: the package ships the index and its files.
-- **The `@/` alias is the consumer-side half of the contract.** Installed
-  source imports `@/lib/base-element`; map `@/*` in **both** `tsconfig.json`
-  (`paths`) and the bundler (esbuild `alias`, Vite `resolve.alias`).
+- **The `@/` alias is the consumer-side half of the contract.** Installed source imports
+  `@/lib/base-element`; map `@/*` in **both** `tsconfig.json` (`paths`) and the bundler.
 
 ## Items are elements *and* classes
 
@@ -105,6 +101,10 @@ tree, a bundle, and a static route:
   parts with `[data-part="…"]` and hosts by tag. Read the item README.
 - **`ui view` prefers the installed copy.** Pass `--registry` for a registry
   item; an older install without a README asks you to re-run `ui add`.
+- **Homegrown FACE/accessible controls:** `AsFormAssociated(AbstractWebComponent)` needs a cast
+  (abstract base); mixin types omit lifecycle callbacks and validity — declare them locally.
+  jsdom lacks `setFormValue`/reset callbacks — keep a hidden native carrier and `reset` listener.
+  `nd-select` triggers need a server-side `aria-label`; `nd-alert` variants are `danger`/`warning`/`success`.
 
 ## Verify
 

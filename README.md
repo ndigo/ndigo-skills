@@ -27,7 +27,7 @@ ndigo ai init
 | `ndigo-model` | @ndigo/ai | Adds a bounded, provider-neutral model loop with streaming and structured output |
 | `ndigo-persistence` | @ndigo/orm | Works with Ndigo entities, ORM schemas, journaled migrations, shared-file SQLite locks, and the transactional outbox |
 | `ndigo-reactive` | @ndigo/signals | Adds reactive state with Ndigo signals, computed values, and effects |
-| `ndigo-ui` | — | Uses the Ndigo UI design system and copy-in registry |
+| `ndigo-ui` | — | Uses the Ndigo UI design system, copy-in registry, and accessible form-associated components |
 | `ndigo-upgrade` | — | Upgrades Ndigo packages and adapts an application to framework changes |
 | `ndigo-verify` | — | Runs the project's verification lanes and interprets their output |
 | `ndigo-views` | @ndigo/view | Shapes responses with views, targets, and content negotiation |
