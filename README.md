@@ -22,7 +22,7 @@ ndigo ai init
 |---|---|---|
 | `ndigo-agent` | @ndigo/mcp | Exposes an application's handlers as MCP tools and verifies the agent surface |
 | `ndigo-app` | — | Scaffolds, runs, configures, and updates a Ndigo application |
-| `ndigo-debug` | — | Diagnoses a failing Ndigo application with the CLI's introspection surfaces |
+| `ndigo-debug` | — | Diagnoses a failing Ndigo application with the CLI's introspection surfaces and live management endpoints |
 | `ndigo-endpoint` | @ndigo/dispatcher | Adds and validates HTTP, WebSocket, and STOMP endpoints |
 | `ndigo-model` | @ndigo/ai | Adds a bounded, provider-neutral model loop with streaming and structured output |
 | `ndigo-persistence` | @ndigo/orm | Works with Ndigo entities, ORM schemas, journaled migrations, shared-file SQLite locks, and the transactional outbox |

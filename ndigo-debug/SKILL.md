@@ -1,6 +1,6 @@
 ---
 name: ndigo-debug
-description: Diagnoses a failing Ndigo application with the CLI's introspection surfaces. Use when a route is missing, startup fails, behavior is unexpected, or logs are needed.
+description: Diagnoses a failing Ndigo application with the CLI's introspection surfaces and live management endpoints. Use when a route is missing, startup fails, behavior is unexpected, or logs/levels are needed.
 compatibility: ">=0.0.1 <0.1.0"
 ---
 
@@ -35,6 +35,11 @@ compatibility: ">=0.0.1 <0.1.0"
   application diagnostics belong on stderr.
 - **A manifest is value-free.** Config entries expose presence, never values;
   do not expect secrets in the manifest.
+- **Live log levels:** expose `loggers` via `management.endpoints.exposure.include` and
+  `POST /loggers/<name>` `{"configuredLevel":"error"}` (clear `{}`); invalid level is 422,
+  GET unknown logger 404 (POST creates an override). Guard it — the framework accessGuard
+  also covers `/health`, and on an app-owned mapping `MappedRouteHandlerInterceptor` needs
+  both `/loggers` and `/loggers/**` (bare root misses `**`); `/env` masks values, not names.
 
 ## Verify
 
