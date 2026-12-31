@@ -63,17 +63,15 @@ tool ↔ mapping ↔ OpenAPI.
   `experimentalDecorators`/`emitDecoratorMetadata`; class/method verb decorators split.
 - **Binding sources are explicit:** `pathValue`, `queryValue`, `bodyValue`,
   `dataBinderValue`, `headerValue`, `cookieValue`, `requestPart`, `fileValue`; a missing source is 400.
-- **A repeated query parameter is an array.** `queryValue('tag')` can hand the
-  handler a `string[]` for `?tag=a&tag=b`; type it `string | string[]` and pick.
+- **A repeated query parameter is an array** (`?tag=a&tag=b`): type `queryValue('tag')` as `string | string[]` and pick.
 - **`queryValue()` throws when there is no query string.** `PathRoute.data` is
   `null` without one despite its non-null type; use `routeValue()` and `route.data?.name`.
 - **Validation failures are `422`** `application/problem+json`; binding failures are `400`.
 - **Bound schemas must be JSON-Schema-representable.** No `.transform()` in
   `validatedBody`/`validatedQuery`; `.refine()` validates but does not project — use
   `.max()`/`.min()`/`.regex()` for document-visible bounds (normalize in the handler).
-- **Role metadata is exact-match.** `@authorized('observer')` denies a responder
-  without that exact role; for "observer and above", use `@authenticated` then
-  `principal.hasAnyRole(...)` in the handler.
+- **Role metadata is exact-match.** `@authorized('observer')` denies a responder; for
+  "observer and above", use `@authenticated` then `principal.hasAnyRole(...)` in the handler.
 - **A role change does not reach live sessions.** The principal is a login-time
   snapshot: after changing roles, call `logoutAll(userId)` or old roles persist.
 - **Ambient principal:** read it with `currentPrincipal()` (`@ndigo/platform-node`);
@@ -88,6 +86,7 @@ tool ↔ mapping ↔ OpenAPI.
 - **`ndigo inspect` lists parameters under `mappings[]`**, not `routes[]`.
 - **Zod `.default()` reads as `required` in OpenAPI**, and blank GET-form select
   values are `''` (not absent): strip blanks before `z.enum(...).optional()`.
+- **Route conditions** (`queryParams`/`matrixParams`) are ANDed, case-sensitive (no case option despite docs) and matrix conditions scan every segment; unmatched values can yield `405 Allow`. OpenAPI keeps one op per method+path and inspect omits conditions — name variants explicitly.
 
 ## Sockets
 
