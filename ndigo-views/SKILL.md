@@ -46,9 +46,8 @@ on `Accept`. Verify with an `Accept` request and its content type.
    model's keys are the template locals, and the request adds `locale`, `t`,
    `formatDate`, `formatNumber`, and the other locale helpers.
 4. `<%= value %>` HTML-escapes; reserve `<%- %>` for markup the server built.
-5. Serve page assets through `StaticController` (`/static/*`) with same-origin
-   URLs: the default CSP already admits `script-src 'self'` and
-   `style-src 'self'`, so there is no inline block to hash-pin.
+5. Serve page assets through `StaticController` (`/static/*`) with same-origin URLs: the
+   default CSP admits `script-src 'self'`/`style-src 'self'` (no inline hash to pin).
 6. Templates are cached per view name: a template edit takes effect on restart.
 
 The helper bag is `createFormattingService` from `@ndigo/core`; share it with
@@ -101,11 +100,12 @@ preference order, first match wins.
 ## Traps
 
 - **Plain values are JSON** (a returned string is not HTML); use a view or `ResponseEntity`.
-- **`>= 400` responses are problem details.** Throw a framework error or return
-  `ResponseEntity` instead of hand-writing an error body.
+- **`>= 400` responses are problem details** — throw a framework error or return `ResponseEntity`.
 - **The `ModelAndView` model needs an index signature** (a named `interface` fails typecheck; use a type alias or `Record<string, unknown>`).
 - **EJS and Web Components are resolver technologies.** The handler names a
   view; the platform chooses the technology.
+- **Static mounts:** `StaticFileView` serves `route.path` verbatim (re-path greedy params; `target` unused);
+  `spaFallback` treats `*/*` as HTML (gate extensions); `.map` is MIME-blocked; OPTIONS is 404 — build `.gz`/`.br` twins, revalidate unhashed assets.
 
 ## Verify
 
