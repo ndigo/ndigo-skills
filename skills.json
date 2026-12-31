@@ -45,15 +45,14 @@
         "ndigo test",
         "ndigo lint",
         "ndigo typecheck",
+        "ndigo serve --cluster N",
         "ndigo doctor --json",
-        "ndigo commands --json",
-        "ndigo routes --json",
         "ndigo new orders --preset api"
       ]
     },
     {
       "id": "ndigo-debug",
-      "description": "Diagnoses a failing Ndigo application with the CLI's introspection surfaces. Use when a route is missing, startup fails, behavior is unexpected, or logs are needed.",
+      "description": "Diagnoses a failing Ndigo application with the CLI's introspection surfaces and live management endpoints. Use when a route is missing, startup fails, behavior is unexpected, or logs/levels are needed.",
       "compatibility": ">=0.0.1 <0.1.0",
       "commands": [
         "ndigo doctor --json",
@@ -68,14 +67,15 @@
     },
     {
       "id": "ndigo-endpoint",
-      "description": "Adds and validates HTTP and WebSocket endpoints. Use when creating controllers, binding request data, validating input, or shaping errors.",
+      "description": "Adds and validates HTTP, WebSocket, and STOMP endpoints. Use when creating controllers, binding request data, validating input, or shaping errors.",
       "package": "@ndigo/dispatcher",
       "compatibility": ">=0.0.1 <0.1.0",
       "commands": [
         "ndigo inspect",
         "ndigo openapi",
         "ndigo dev",
-        "ndigo inspect --json"
+        "ndigo verify --capability agent-surface",
+        "ndigo routes --json"
       ]
     },
     {
@@ -93,7 +93,7 @@
     },
     {
       "id": "ndigo-persistence",
-      "description": "Works with Ndigo entities, ORM schemas, and journaled migrations. Use when adding a table or entity, generating or applying a migration, or checking database status.",
+      "description": "Works with Ndigo entities, ORM schemas, journaled migrations, shared-file SQLite locks, and the transactional outbox. Use when adding a table or entity, generating or applying a migration, checking status, running multi-process stores, or wiring durable side effects.",
       "package": "@ndigo/orm",
       "compatibility": ">=0.0.1 <0.1.0",
       "commands": [
@@ -119,7 +119,7 @@
     },
     {
       "id": "ndigo-ui",
-      "description": "Uses the Ndigo UI design system and copy-in registry. Use when adding UI components, tokens, or theming to an application.",
+      "description": "Uses the Ndigo UI design system, copy-in registry, and accessible form-associated components. Use when adding UI components, tokens, accessibility, or theming to an application.",
       "compatibility": ">=0.0.1 <0.1.0",
       "commands": [
         "ndigo ui init [dir]",
@@ -149,6 +149,7 @@
         "ndigo update",
         "ndigo ai update",
         "ndigo ui",
+        "ndigo ai update --force",
         "ndigo ai check"
       ]
     },
@@ -170,6 +171,7 @@
         "ndigo verify --capability <id>",
         "ndigo verify --full",
         "ndigo verify --capability <id> --json",
+        "ndigo verify",
         "ndigo add --apply"
       ]
     },

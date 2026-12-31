@@ -48,7 +48,9 @@ against the live app — a named capability makes every declared check required
 `serve`→`start`, `dev`→`dev` (fallback `start`), `build`→`build`, `test`→`test`,
 `lint`→`lint`, `format`→`format`, `typecheck`→`typecheck`, `inspect`→`inspect`,
 `openapi`→`openapi`, `db:*`→`db:*`. Keep each script a single command; shell
-operators (`&&`, `|`) are rejected so OS signals reach the real process.
+operators (`&&`, `|`) are rejected so OS signals reach the real process. One
+script per target: a server-plus-browser app keeps `build` for the server and a
+separate `web:build` for the client, because `build` cannot chain both.
 
 ## Sequence: new app to first route
 
@@ -64,10 +66,46 @@ operators (`&&`, `|`) are rejected so OS signals reach the real process.
 
 - **A route missing from `ndigo inspect` is not registered.** Boot does not
   scan every file; add the controller to the assembly.
-- **`--json` is for machines.** `ndigo doctor --json`, `ndigo commands --json`,
-  and `ndigo routes --json` emit one document; do not parse human output.
+- **Add a framework dependency by declaring it** in `package.json` + `pnpm install`;
+  `pnpm add` queries the public registry and 404s (mirrors use workspace overrides).
+- **`--json` is for machines** (`doctor`, `commands`, `routes`); never parse human output.
 - **Config keys are declared and value-free.** `ndigo inspect` reports key,
   type, and presence only — never read secrets from it.
+- **Inspect shows only what the app passes.** Jobs appear when the app passes
+  its registry (`inspectApplication({ context, jobs: context.getValue(JOB_HANDLER_REGISTRY) })`),
+  config keys only for `configurationClasses`.
+- **`@property('key', Number)` runs conversion; `@property('key')` stores raw strings.**
+- **Custom advice** goes through `configureBuilder` in a preset app (not a
+  configuration source): declare `methodAnnotation<Spec>('ns:name')` from
+  `@ndigo/core` (not `@ndigo/advice`), and reach app services via
+  `invocation.target.applicationContext` at call time.
+- **Set dotted config keys literally.** Env names are not canonicalized:
+  `notifications.webhookUrl` needs that key (config file or `env 'notifications.webhookUrl=…'`).
+- **Live config binds in real boot only.** `@refreshScope` rebinds via
+  `createNodeContext`/`createNodeApplication`; `bootNodeApp` skips binding. Stub
+  `configServer` with injected `fetch` (skips the https check) + `scheduler`.
+- **Optional secrets:** wire `builder.secrets(AESGCMCipher.fromEnvironment())` only
+  when `NDIGO_SECRET_KEY` is set — otherwise it throws at boot.
+- **A management auto-configuration can shadow the platform mapping.**
+  `ManagementAutoConfiguration`'s metadata mapping claims every decorated route
+  with only its own interceptors - the auth guard and feature gate stop running
+  (an anonymous mutation succeeds). Override `handlerMappings()` to return `[]`.
+- **Flag keys with `-` do not resolve from nested property objects.** The
+  keypath parser rejects `-`, so `feature.incident-digest` is unreadable even
+  when `feature` holds `{ 'incident-digest': true }`; prefer camelCase flag
+  keys or a custom evaluator.
+- **Hosted features on Node:** compose `FeatureContextMountManager` +
+  `FeatureRoutingRegistry`; the `createContext` factory must return an already
+  **refreshed** `MetadataConfigApplicationContext` (a plain `newChild` cannot
+  process `@configuration`), and the child gets its own `HANDLER_MAPPING` +
+  `DISPATCHER`. The partition router hands over a bare `PathRoute` (copy
+  `method` and `attributes`), and child routes are outside `inspect`/OpenAPI.
+- **Rate limits are decoration-time literals**; fixed-window buckets key on
+  `(windowMs, client)` only — give each surface its own window or budgets merge.
+- **`@scheduled` tasks auto-start in every Node context** (HTTP, MCP, tests) and
+  are named `<entry>.<method>`; stop the scheduler in tests or guard the work.
+- **Clustering:** `ndigo serve --cluster N` needs `--port <base>` or all slots share
+  one port; run slots single-process (`node --import tsx`) so SIGKILL reaches the app.
 
 ## Verify
 

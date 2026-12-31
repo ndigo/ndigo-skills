@@ -45,6 +45,21 @@ only declares tools, and the agent loop executes them.
 - **Bound the loop.** `maxSteps` is required; a model that keeps calling tools
   must stop.
 
+## Streaming over SSE
+
+- Use `AIAgent.stream` → `toServerSentEvents` → `ServerSentEventView`. Headers flush before
+  the first `iterator.next()`, so pre-pull the first event if a pre-stream failure must be
+  a non-200 problem document instead of a 200 SSE response.
+- Bind the request signal with `requestSignalValue()` and pass it into `agent.stream`;
+  `AIAgent.stream` forwards it only to the model step — check it in your model/tools
+  (tools and the loop have no abort check).
+- There is no framework mid-stream error event: wrap the frame stream and emit your own
+  terminal `error` frame; a client abort should close quietly.
+- `parseServerSentEvents` takes an `AsyncIterable<string>`: pipe `response.body` through
+  `TextDecoderStream`. `ServerSentEventView` hardcodes its headers; add extras via
+  `getNodeResponse(route)?.setHeader(...)`. For async-generator spans use `startSpan` +
+  `context.with(spanContext, () => iterator.next())` per step.
+
 ## Verify
 
 `ndigo verify --capability agent-model --json` is green; one run streams text

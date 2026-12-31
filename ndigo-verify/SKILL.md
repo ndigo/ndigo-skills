@@ -42,6 +42,31 @@ the other machine-readable commands emit one JSON document on stdout.
 
 - **A failing lane is the reproduction.** Do not rerun it to confirm; use the
   output it already produced.
+- **More than one TS project?** `tsc -b` accepts several project files, so
+  `typecheck` can cover the server and the browser tree in one command
+  (`tsc -b tsconfig.build.json web/tsconfig.json`) without a shell operator.
+- **`MockHTTP` takes the path alone.** `mockHTTP.get('/incidents?tag=x')` is a
+  404; pass query values with `.query({ tag: 'x' })`.
+- **Node tests never run a browser entry.** Typechecking and bundling do not
+  execute `web/*.ts`; only a jsdom harness does. An observer-only page shipped
+  a load-time crash with 82 Node tests green.
+- **jsdom needs the registry's shims.** Stub `ResizeObserver` and
+  `Element.prototype.scrollTo` before importing Zag-based elements.
+- **`bootBrowserEntry` awaits `entry()` once.** The module cache makes a second
+  call in the same file a no-op; call `vi.resetModules()` between tests.
+- **`bootNodeApp` skips `beforeStart`.** Every spec repeats `migrateOnBoot` +
+  interceptor install; keep one app-side helper instead of copy-paste.
+- **Browser telemetry has no memory exporter.** `configureBrowserTelemetry`
+  exports through the console by default; in tests capture span records by
+  spying on `console.dir`, or point `traceUrl` at a local fake collector.
+- **Keep verify scripts off the durable database.** They boot the real app; set
+  `RELAY_DB_URL=:memory:` before `createRelayApplication`, or a regenerated
+  migration checksum makes `ndigo verify` fail on `./data/*.db` drift.
+- **Multipart uploads:** send the raw body with the boundary header
+  (`.rawBody(buffer).headers({ 'content-type': 'multipart/form-data; boundary=…' })`);
+  the real parser runs, and `MockHTTP` accepts multipart limits.
+- **Form posts are not JSON:** `.body({...})` sends JSON. For urlencoded or
+  multipart, use `.rawBody()` with the matching `Content-Type`.
 - **Script fronts propagate exit codes.** A green `ndigo test` means the app's
   script exited 0, not that the CLI inspected the results.
 - **A plan conflict is not a warning.** `ndigo add --apply` writes nothing and
@@ -49,6 +74,9 @@ the other machine-readable commands emit one JSON document on stdout.
   variable.
 - **Generated content is not hand-edited.** Registry files and
   `.agents/skills/` are regenerated; edit the source, then regenerate.
+- **MCP stdio probes leak descendants if you kill only the direct child.** The verify
+  probe and tests spawn `pnpm → sh → tsx → node src/mcp.ts`; stop the process group (or
+  spawn node directly) and check `pgrep -f '[s]rc/mcp.ts'` after a verify run.
 
 ## Verify
 
