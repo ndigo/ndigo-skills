@@ -87,6 +87,8 @@ preference order, first match wins.
 - **`CSVView` takes explicit `columns`.** Without them it reads the first
   record's keys (no header for an empty list) and stringifies every value
   (`String(value ?? '')`), so nested objects need pre-projection.
+- **A later resolver cannot extend a negotiated name** — `ContentNegotiationViewResolver` caches candidates per name and 406s when none match; add representations to that resolver's `viewResolvers` array.
+- **Dynamic views:** `ProducerView` may return a plain string; `Route` has no headers — read `If-None-Match` via `getNodeRequest(route)`, handle 304/empty body yourself, and set `Content-Type` explicitly (`MediaType.registered(...)`; `MediaType.toString()` yields `;charset=UTF-8`).
 
 ## Localization
 
@@ -98,12 +100,10 @@ preference order, first match wins.
 
 ## Traps
 
-- **Plain values are JSON.** Returning a string does not produce HTML; use a
-  view or `ResponseEntity`.
+- **Plain values are JSON** (a returned string is not HTML); use a view or `ResponseEntity`.
 - **`>= 400` responses are problem details.** Throw a framework error or return
   `ResponseEntity` instead of hand-writing an error body.
-- **The `ModelAndView` model needs an index signature.** A named `interface`
-  is rejected at the type level; use a type alias or `Record<string, unknown>`.
+- **The `ModelAndView` model needs an index signature** (a named `interface` fails typecheck; use a type alias or `Record<string, unknown>`).
 - **EJS and Web Components are resolver technologies.** The handler names a
   view; the platform chooses the technology.
 
